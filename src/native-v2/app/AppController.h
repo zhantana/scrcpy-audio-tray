@@ -26,7 +26,8 @@ class AppController final : public QObject {
     Q_PROPERTY(QString wirelessOperationMessage READ wirelessOperationMessage NOTIFY discoveryChanged)
 
 public:
-    explicit AppController(const QString &adbPath = {}, QObject *parent = nullptr);
+    explicit AppController(QObject *parent = nullptr);
+    AppController(const QString &adbPath, QObject *parent = nullptr);
     ~AppController() override;
 
     [[nodiscard]] QString applicationVersion() const;
