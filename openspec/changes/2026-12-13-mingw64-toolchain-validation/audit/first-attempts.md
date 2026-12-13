@@ -19,3 +19,10 @@ The MINGW64 Qt packages installed successfully and the toolchain version capture
 ## Current status
 
 Neither first attempt provides a MINGW64 compile/runtime result. The corrected workflows must complete before selecting MINGW64.
+
+
+## Second scrcpy attempt: libusb was not installed
+
+Run 49079095251 reached Meson configuration but failed because `pkg-config` could not find `libusb-1.0.pc`. The intended manual-download/install step had not actually been inserted into the workflow: the previous automated edit targeted a non-existent step name, so the package was removed from the setup list but never installed.
+
+The workflow now explicitly adds the verified download and `pacman -U` installation after the server artifact step, then records `pacman -Q mingw-w64-x86_64-libusb` and `pkg-config --modversion libusb-1.0` before Meson configuration. The next run is the first one that actually executes this package installation.
