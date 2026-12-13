@@ -174,7 +174,7 @@ ApplicationWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 360
+                    Layout.preferredHeight: 430
                     radius: 13
                     color: "#111821"
                     border.color: "#263241"
@@ -282,6 +282,63 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
+                                Button {
+                                    visible: modelData.serviceType === "_adb-tls-connect._tcp."
+                                    enabled: !appController.wirelessOperationActive && !appController.discovering
+                                    text: "Connect"
+                                    onClicked: appController.connectWirelessService(modelData.endpoint)
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 1
+                            color: "#263241"
+                        }
+                        Text {
+                            text: "PAIR NEW WIRELESS DEVICE"
+                            color: "#718196"
+                            font.pixelSize: 9
+                            font.weight: Font.Bold
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            TextField {
+                                id: pairingEndpoint
+                                Layout.fillWidth: true
+                                placeholderText: "Phone pairing address · host:port"
+                                selectByMouse: true
+                            }
+                            TextField {
+                                id: pairingCode
+                                Layout.preferredWidth: 118
+                                placeholderText: "6-digit code"
+                                echoMode: TextInput.Password
+                                maximumLength: 6
+                                inputMethodHints: Qt.ImhDigitsOnly
+                            }
+                            Button {
+                                text: "Pair"
+                                enabled: !appController.wirelessOperationActive && !appController.discovering
+                                onClicked: {
+                                    appController.pairWirelessDevice(pairingEndpoint.text, pairingCode.text)
+                                    pairingCode.clear()
+                                }
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text {
+                                text: appController.wirelessOperationState + " · " + appController.wirelessOperationMessage
+                                color: "#8B9AAF"
+                                font.pixelSize: 10
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                            Button {
+                                visible: appController.wirelessOperationActive
+                                text: "Cancel"
+                                onClicked: appController.cancelWirelessOperation()
                             }
                         }
                     }
