@@ -64,3 +64,20 @@ The next workflow revision adds:
 - explicit `./build-scrcpy-release/app/scrcpy.exe` invocation.
 
 Therefore the Windows source compilation is now proven for both debug and release configurations, and the upstream debug test command completed successfully; the version/help runtime smoke test remains unverified until the next run.
+
+
+## Fourth attempt: native Windows runtime smoke diagnosis
+
+Run 49078122570 again proved:
+- Debug build and all 13 upstream tests passed.
+- Release build completed all 84 Ninja steps, including D3D11VA source compilation.
+- The executable exists (550,077 bytes) and `ldd` resolves FFmpeg, SDL3, libusb and the other named UCRT64 DLLs from `/ucrt64/bin`.
+- The MSYS2 `ldd` report lists several `api-ms-win-crt-*.dll` API-set contracts as not found. This output alone does not prove Windows cannot resolve those contracts.
+- `scrcpy --version` returned exit code 127 and produced an empty version output file; the process did not produce the expected startup banner.
+
+The next workflow revision:
+- builds and runs a trivial UCRT64 C executable to distinguish a general toolchain/runtime problem from a scrcpy-specific dependency problem;
+- archives the scrcpy PE import table and dependency report;
+- invokes scrcpy directly from native PowerShell with the UCRT64 DLL directory on PATH, so Windows loader diagnostics and the actual process exit code are visible.
+
+No runtime success is claimed yet.
