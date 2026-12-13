@@ -64,7 +64,7 @@ public:
                 request.endpoint, request.pairingCode, request.cancellation.get());
             clearPairingCode();
         } else {
-            commandResult = client.connect(request.endpoint, request.cancellation.get());
+            commandResult = client.connectService(request.endpoint, request.cancellation.get());
         }
 
         if (cancelled() || commandResult.cancelled) {
@@ -96,8 +96,8 @@ AdbWirelessOperationCoordinator::AdbWirelessOperationCoordinator(
       m_configuredPath(configuredPath) {
     qRegisterMetaType<AdbWirelessOperationResult>();
     m_worker->moveToThread(&m_thread);
-    connect(&m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
-    connect(m_worker, &AdbWirelessOperationWorker::finished,
+    connectService(&m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
+    connectService(m_worker, &AdbWirelessOperationWorker::finished,
             this, &AdbWirelessOperationCoordinator::handleWorkerFinished,
             Qt::QueuedConnection);
     m_thread.setObjectName(QStringLiteral("adb-wireless-operation"));
@@ -123,7 +123,7 @@ bool AdbWirelessOperationCoordinator::pair(
     return submit(std::move(request));
 }
 
-bool AdbWirelessOperationCoordinator::connect(const QString &endpoint) {
+bool AdbWirelessOperationCoordinator::connectService(const QString &endpoint) {
     AdbWirelessOperationRequest request;
     request.kind = AdbWirelessOperationKind::Connect;
     request.endpoint = endpoint;
