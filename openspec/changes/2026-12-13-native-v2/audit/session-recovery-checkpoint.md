@@ -153,3 +153,14 @@ The following work was added after the earlier checkpoint:
 - Protected branches `main`, `v1-stable` and `v2-rewrite` were not modified.
 - CI uses a fake `adb.exe`; no real Platform Tools installation, ADB daemon persistence, USB driver, Wi-Fi pairing, physical Android device, WASAPI, media session or latency acceptance is claimed.
 - The coordinator does not automatically pair/connect devices and does not start a forwarding session.
+
+## Recovery update: expanded async discovery regression tests passed (2026-12-13 08:32 UTC)
+
+- Expanded fake-ADB/coordinator tests cover: successful typed snapshot; cancellation before queued work starts; mDNS failure preserving successful device results; device-list command failure distinguished from empty success; active-generation supersession; coordinator destruction during active ADB work.
+- Windows CI [run 49087300823](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087300823), job `150995676364`, completed successfully.
+- Exact tested source SHA: `5081a53eec9226ea6507661f9a31c7d33595c720`.
+- Windows Server 2025 / MINGW64 Release build succeeded; CTest `1/1` passed in 4.55 seconds; Qt offscreen QML `--smoke-test` passed.
+- Artifact [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087300823/artifacts/16665390078), ID `16665390078`.
+- OpenSpec change `2026-12-13-adb-async-discovery`: tasks 1–9 complete; task 10 remains open until manual execution on a real Windows host with real Platform Tools and an Android device.
+- The latest branch contains subsequent documentation-only checkpoint commits after the tested source SHA. The test evidence must be attributed to `5081a53e...`, not automatically to later branch HEAD.
+- No claim of real ADB server persistence, USB/Wi-Fi physical-device discovery, screen/audio capture, WASAPI, or end-to-end latency acceptance.
