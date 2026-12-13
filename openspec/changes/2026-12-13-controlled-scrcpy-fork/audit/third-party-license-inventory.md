@@ -34,7 +34,7 @@ The upstream release script copies the project `LICENSE`, dependency DLLs and AD
 - The server module's reviewed Gradle dependency list includes JUnit 4.13.2 for tests.
 - These are not automatically runtime redistributables; include them only if the final package actually redistributes them.
 
-## 4. Obligations and packaging controls to implement
+## 4. Candidate Qt desktop framework licensing\n\nThe separate Qt 6 UCRT64 prototype is evaluating Qt Base and Qt Declarative/Quick. The MSYS2 package metadata for the UCRT64 Qt Declarative package lists Qt 6.11.2-1 at the time of review and license identifiers including LGPL-3.0-only with the Qt GPL exception, BSD-3-Clause, GFDL and GPL components. This is package metadata, not a final bill of materials for the application. The exact Qt modules, QML plugins, styles and transitive runtime libraries must be captured from the actual release package.\n\nIf Qt is used under LGPLv3, distribution must preserve notices and license texts and satisfy the applicable LGPL relinking/replacement and installation-information obligations for the chosen distribution model. A commercial Qt license is an alternative only if separately acquired.\n\n## 5. Obligations and packaging controls to implement
 
 1. Ship a `THIRD-PARTY-NOTICES.txt` or equivalent containing each redistributed component, exact version, copyright notices and license text.
 2. Preserve Apache-2.0 scrcpy copyright and license notices in source distributions and the binary package.
@@ -45,7 +45,7 @@ The upstream release script copies the project `LICENSE`, dependency DLLs and AD
 7. Record the exact dependency versions, archive hashes, build flags, DLL list and notice files for each release artifact.
 8. Re-run this inventory whenever an upstream version or dependency build option changes.
 
-## 5. Open items
+## 6. Open items
 
 - [ ] Verify Android platform-tools 37.0.4 license/redistribution notices from Google's official package.
 - [ ] Capture the actual FFmpeg configure summary and confirm the exact license configuration for our Windows build.
