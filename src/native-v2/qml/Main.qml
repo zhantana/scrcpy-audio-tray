@@ -174,7 +174,7 @@ ApplicationWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 150
+                    Layout.preferredHeight: 230
                     radius: 13
                     color: "#111821"
                     border.color: "#263241"
@@ -182,10 +182,56 @@ ApplicationWindow {
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: 18
-                        spacing: 9
-                        Text { text: "DEVICE"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
-                        Text { text: appController.connectionStatus; color: "#F0F4F8"; font.pixelSize: 19; font.weight: Font.DemiBold }
-                        Text { text: "Device discovery will be available in the next implementation step."; color: "#8493A5"; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                        spacing: 8
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text { text: "DEVICE"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
+                            Item { Layout.fillWidth: true }
+                            Button {
+                                text: appController.discovering ? "Cancel" : "Refresh"
+                                onClicked: appController.discovering
+                                    ? appController.cancelDiscovery()
+                                    : appController.refreshDevices()
+                            }
+                        }
+                        Text {
+                            text: appController.connectionStatus
+                            color: "#F0F4F8"
+                            font.pixelSize: 19
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            text: appController.discoveryMessage
+                            color: "#8493A5"
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                        ListView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            spacing: 4
+                            model: appController.discoveredDevices
+                            delegate: RowLayout {
+                                width: ListView.view.width
+                                spacing: 8
+                                Text {
+                                    text: modelData.model
+                                    color: "#DCE6F1"
+                                    font.pixelSize: 12
+                                    Layout.preferredWidth: 130
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    text: modelData.state + " · " + modelData.transport
+                                    color: "#8B9AAF"
+                                    font.pixelSize: 11
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
                     }
                 }
 
