@@ -9,7 +9,7 @@ fi
 
 failed=0
 while read -r package expected _; do
-    # Git checkouts on Windows may preserve CRLF in the lock file.
+    # Git checkouts and Windows-hosted pacman output may use CRLF.
     package="${package%$'\r'}"
     expected="${expected%$'\r'}"
     [[ -z "${package:-}" ]] && continue
@@ -19,11 +19,12 @@ while read -r package expected _; do
         failed=1
         continue
     fi
+    actual="${actual%$'\r'}"
     if [[ "$actual" != "$expected" ]]; then
-        echo "VERSION MISMATCH: $package expected=$expected actual=$actual" >&2
+        printf 'VERSION MISMATCH: %s expected=%s actual=%s\n' "$package" "$expected" "$actual" >&2
         failed=1
     else
-        echo "OK: $package $actual"
+        printf 'OK: %s %s\n' "$package" "$actual"
     fi
 done < "$lock_file"
 
