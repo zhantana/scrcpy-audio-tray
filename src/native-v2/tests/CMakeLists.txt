@@ -28,6 +28,8 @@ add_executable(native-v2-tests
     ../core/device/AdbDeviceParser.cpp
     ../core/device/AdbDeviceParser.h
     ../core/device/AdbBinaryInfo.h
+    ../core/device/AdbBinaryResolver.cpp
+    ../core/device/AdbBinaryResolver.h
     ../core/device/AdbClient.cpp
     ../core/device/AdbClient.h
     ../core/process/AdbRunner.cpp
