@@ -62,6 +62,7 @@ A device record distinguishes physical identity from transport identity:
 
 ## 5. Tests
 
+- A single Qt Test executable owns exactly one `QTEST_GUILESS_MAIN` entry point; all test QObject classes or slots are registered under that runner rather than compiling multiple standalone test mains into one executable.
 - Device identity: same model/different serials do not merge; same serial/different transports can group physically; distinct mDNS instances remain distinct.
 - ADB runner: argument boundaries, literal metacharacters, stdout/stderr draining, output cap, timeout and cancellation.
 - A helper child process is used in tests; no real Android device is required for these tests.
