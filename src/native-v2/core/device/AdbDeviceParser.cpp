@@ -106,6 +106,9 @@ AdbMdnsParseResult AdbDeviceParser::parseMdnsServices(const QByteArray &output) 
         service.serviceInstance = fields.at(0);
         service.serviceType = fields.at(1);
         service.endpoint = fields.at(2);
+        service.identity.mdnsServiceInstance = service.serviceInstance;
+        service.identity.endpoint = service.endpoint;
+        service.identity.transportKind = TransportKind::Mdns;
         service.rawLine = raw;
         result.services.push_back(std::move(service));
     }
