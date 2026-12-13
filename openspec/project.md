@@ -6,7 +6,7 @@
 
 | 层 | 选型 | 说明 |
 |---|---|---|
-| 音频引擎 | scrcpy 5.0.1（Genymobile 官方） | `winget install Genymobile.scrcpy` 安装，源码未改动 |
+| 音频引擎（现状） | scrcpy 5.0.1（Genymobile 官方） | 当前运行基线；原版保留为对照与回退 |
 | 连接 | adb（随 scrcpy 附带） | 无线调试配对 + mDNS 自动发现 |
 | 控制面板（v2，当前） | C# / .NET 8 + WPF | 托盘 + 窗口，代码在 `src/PhoneAudioTray/` |
 | 控制面板（v1，遗留） | PowerShell 5.1 + WinForms | `legacy/v1/`，只维护不新增 |
@@ -38,7 +38,9 @@ wifi_target.txt              上次连接地址（运行时生成）
 
 ## 全局约束
 
-- 只用官方 scrcpy，不自建编译版本。
+- 允许基于官方 Genymobile/scrcpy 源码建立受控 fork 并自行编译；所有修改必须通过 OpenSpec 变更审批和可追溯 patch 管理，固定 upstream tag/commit，保留许可证/版权声明，并执行 host/server 协议、设备兼容、性能和回归测试。
+- 禁止直接修改发布压缩包或依赖缓存中的文件；官方未修改版本必须保留为对照和回退基线。
+- Android server 与 Windows host 若有协议相关改动，必须共同版本化、共同构建和共同测试。
 - `.bat` 必须 **GBK 编码 + CRLF**。UTF-8 + `chcp 65001` 会让长中文行被截断。
 - `.ps1` 必须 **UTF-8 BOM + CRLF**，否则中文乱码。
 - 不写注册表、不设开机自启、不改系统默认音频设备。
