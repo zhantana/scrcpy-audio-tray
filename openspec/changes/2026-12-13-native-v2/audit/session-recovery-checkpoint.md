@@ -97,7 +97,7 @@ The following work was added after the earlier checkpoint:
 - Qt tests cover order, Windows case-insensitive deduplication, configured path precedence, rejected-candidate fallback and all-invalid behavior.
 - OpenSpec: `openspec/changes/2026-12-13-adb-binary-resolution/`; tasks 1–7 checked, task 8 awaits CI.
 - Source commit: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`.
-- CI run [49085763829](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085763829) was in progress at the time of the checkpoint; inspect its final result before proceeding.
+- CI run [49085763829](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085763829) has since completed successfully; exact evidence is recorded below.
 
 ### Current branch and boundaries
 
@@ -106,3 +106,21 @@ The following work was added after the earlier checkpoint:
 - Last known source head before this checkpoint: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`; the OpenSpec checkpoint commit follows it.
 - Protected branches `main`, `v1-stable`, and `v2-rewrite` remain untouched.
 - Do not claim resolver CI success until run 49085763829 is inspected. Do not claim physical-device, real ADB server, WASAPI, end-to-end audio, performance, or full parity validation.
+
+
+## Recovery update: ADB binary resolver CI completed (2026-12-13 08:17 UTC)
+
+- Workflow run [49085763829](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085763829), job `150990712298` (`native-v2`), completed with conclusion `success`.
+- Checkout log confirms source SHA `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21` on branch `v2-native-architecture`.
+- Windows Server 2025 / MINGW64 Release configuration and build passed; Ninja completed all 60 steps, including the ADB resolver/client and tests.
+- Verbose CTest: `native-v2-tests` passed, 100% tests passed (1/1), 2.34 seconds. QML offscreen `--smoke-test` passed.
+- Artifact `16664460800`: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085763829/artifacts/16664460800). Contains CTest log, package lock/inventory and toolchain/Qt version evidence.
+- OpenSpec task 8 is now checked in `openspec/changes/2026-12-13-adb-binary-resolution/tasks.md`.
+- CI success does not establish real SDK/ADB integration, ADB daemon persistence, physical Android discovery, or UI integration.
+
+## Current verified checkpoint after CI documentation
+
+- Branch: `v2-native-architecture`
+- Latest documentation commit: `8e55ce4a6be4371d4f0e233593fb97f7f4036257`.
+- Resolver source commit validated by CI: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`.
+- Protected branches `main`, `v1-stable`, and `v2-rewrite` remain out of scope.
