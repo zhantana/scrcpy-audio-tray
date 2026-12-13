@@ -12,7 +12,7 @@ if(WIN32)
     add_compile_definitions(_WIN32_WINNT=0x0A00 WINVER=0x0A00)
 endif()
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2 Test)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Network Quick QuickControls2 Test)
 
 qt_standard_project_setup(REQUIRES 6.12)
 
@@ -22,6 +22,12 @@ qt_add_executable(phone-audio-tray-native
     app/AppController.h
     core/device/DeviceIdentity.cpp
     core/device/DeviceIdentity.h
+    core/device/AdbDeviceRecord.h
+    core/device/AdbDeviceParser.cpp
+    core/device/AdbDeviceParser.h
+    core/device/AdbBinaryInfo.h
+    core/device/AdbClient.cpp
+    core/device/AdbClient.h
     core/process/AdbRunner.cpp
     core/process/AdbRunner.h
     core/process/AdbCommand.h
@@ -39,6 +45,7 @@ qt_add_qml_module(phone-audio-tray-native
 
 target_link_libraries(phone-audio-tray-native
     PRIVATE
+        Qt6::Network
         Qt6::Quick
         Qt6::QuickControls2
 )
