@@ -66,3 +66,14 @@ The next CI revision must run the test executable directly with Qt Test verbose 
 - The failing method checks rejection of an unadvertised endpoint, acceptance of the currently advertised `_adb-tls-connect._tcp.` endpoint, asynchronous transition to `Connected`, and the success message. The current log does not expose which assertion failed because QtTest's assertion logger remains silent in this runner configuration.
 - Next step: add narrow flushed diagnostics around the two API calls and asynchronous completion, including controller state/message and operation-active state. Keep this temporary and remove it after identifying the actual cause. Do not mark pairing/connect tasks complete.
 - Build evidence artifact: [16665868986](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49090441690/artifacts/16665868986).
+
+
+## Root cause confirmed from focused diagnostics
+
+- Follow-up Windows CI [49091339346](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49091339346) again built successfully and isolated the same single failing test.
+- Focused output:
+  - An unadvertised endpoint was correctly rejected.
+  - The advertised endpoint was also rejected with `Refresh discovery before connecting to a wireless service.`.
+- Root cause: `AppController::applyDiscoverySnapshot()` copied the advertised services but never copied `snapshot.mdnsQuerySucceeded` into the controller's `m_mdnsQuerySucceeded` gate. The default remained false, so the valid-service connect path was permanently blocked even after a successful mDNS query.
+- Corrective change: assign the query-success flag from each applied discovery snapshot before publishing the updated controller state. Add/retain a regression assertion that the advertised service is accepted after a successful snapshot.
+- CI artifact: [16667060754](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49091339346/artifacts/16667060754).
