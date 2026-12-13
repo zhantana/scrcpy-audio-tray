@@ -8,10 +8,12 @@ The preferred method is scrcpy playback duplication (`--audio-dup`, Android 13+)
 
 ## Probe signal
 
-- Use a deterministic, band-limited pseudo-random/chirp pulse sequence at a fixed sample rate (initially 48 kHz).
-- Include silence gaps long enough to distinguish repeated arrivals and estimate per-event delay.
-- Version the generated WAV and record its SHA-256.
-- Avoid clipping and normalize to a conservative peak level.
+- The implemented generator emits a deterministic 48 kHz mono WAV with six independently seeded segments, each containing eight logarithmic chirps (80 ms) separated by 500 ms gaps; segments are separated by one second.
+- The manifest records each segment's exact sample offset/length, chirp frequencies, seed and WAV SHA-256.
+- The analyzer resamples reference and recording to 16 kHz, applies a 250-7200 Hz band-pass, and uses normalized FFT cross-correlation for each segment.
+- Each segment must produce two confident arrivals within the configured 20-1000 ms window; the earlier arrival is treated as phone-local playback and the later as forwarded PC playback.
+- Six per-recording delay estimates are emitted; the aggregator combines repeated recordings before reporting more stable p95/p99 values.
+- The probe is windowed and peak-limited to avoid clipping.
 
 ## Recording
 
@@ -40,6 +42,10 @@ The tool must not silently choose ambiguous peaks. If speaker geometry or reflec
 - Audio options: default target/output buffers, then controlled one-variable-at-a-time sweeps.
 - Runs: at least five repeats per condition.
 - Device and host metadata: exact device model, Android build/API, Windows build, CPU/GPU, audio endpoint, sample rate, codec, scrcpy commit and CLI options.
+
+## Synthetic validation
+
+A synthetic regression fixture includes a phone-local signal, a delayed PC signal at a known 130 ms offset, an additional reflection, and background noise. The regression suite verifies recovery within 1 ms, deterministic probe generation, and repeated-run aggregation. GitHub Actions run 49077737236 completed successfully: 4 tests passed in 0.72 seconds.
 
 ## Interpretation
 
