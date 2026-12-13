@@ -9,7 +9,7 @@ ApplicationWindow {
     height: 760
     minimumWidth: 900
     minimumHeight: 620
-    title: "Phone Audio Tray"
+    title: "手机音频托盘"
 
     color: "#0D1117"
 
@@ -43,13 +43,13 @@ ApplicationWindow {
             ColumnLayout {
                 spacing: 1
                 Text {
-                    text: "Phone Audio Tray"
+                    text: "手机音频托盘"
                     color: "#F0F4F8"
                     font.pixelSize: 17
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "Native desktop"
+                    text: "原生桌面版"
                     color: "#8493A5"
                     font.pixelSize: 11
                 }
@@ -83,7 +83,7 @@ ApplicationWindow {
                 spacing: 12
 
                 Text {
-                    text: "WORKSPACE"
+                    text: "工作区"
                     color: "#718196"
                     font.pixelSize: 10
                     font.weight: Font.Bold
@@ -101,24 +101,24 @@ ApplicationWindow {
                         anchors.leftMargin: 12
                         spacing: 10
                         Text { text: "◈"; color: "#7DD3E0"; font.pixelSize: 17 }
-                        Text { text: "Overview"; color: "#E5F7FA"; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Text { text: "总览"; color: "#E5F7FA"; font.pixelSize: 13; font.weight: Font.DemiBold }
                     }
                 }
 
                 Text {
-                    text: "Devices"
+                    text: "设备"
                     color: "#A8B5C5"
                     font.pixelSize: 13
                     leftPadding: 12
                 }
                 Text {
-                    text: "Audio"
+                    text: "音频"
                     color: "#A8B5C5"
                     font.pixelSize: 13
                     leftPadding: 12
                 }
                 Text {
-                    text: "Settings"
+                    text: "设置"
                     color: "#A8B5C5"
                     font.pixelSize: 13
                     leftPadding: 12
@@ -133,13 +133,13 @@ ApplicationWindow {
                 }
 
                 Text {
-                    text: "ENGINE"
+                    text: "运行引擎"
                     color: "#718196"
                     font.pixelSize: 10
                     font.weight: Font.Bold
                 }
                 Text {
-                    text: "Not started"
+                    text: "尚未启动"
                     color: "#D4A85D"
                     font.pixelSize: 12
                 }
@@ -154,13 +154,13 @@ ApplicationWindow {
             ColumnLayout {
                 spacing: 5
                 Text {
-                    text: "Overview"
+                    text: "总览"
                     color: "#F0F4F8"
                     font.pixelSize: 27
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: "Manage device connections and audio sessions."
+                    text: "管理设备连接与音频会话。"
                     color: "#8B9AAF"
                     font.pixelSize: 13
                 }
@@ -185,10 +185,10 @@ ApplicationWindow {
                         spacing: 8
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { text: "DEVICE"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
+                            Text { text: "设备连接"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
                             Item { Layout.fillWidth: true }
                             Button {
-                                text: appController.discovering ? "Cancel" : "Refresh"
+                                text: appController.discovering ? "取消发现" : "刷新设备"
                                 enabled: !appController.wirelessOperationActive || appController.discovering
                                 onClicked: appController.discovering
                                     ? appController.cancelDiscovery()
@@ -209,7 +209,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                         }
                         Text {
-                            text: "ADB DEVICES"
+                            text: "ADB 设备列表"
                             color: "#718196"
                             font.pixelSize: 9
                             font.weight: Font.Bold
@@ -247,7 +247,7 @@ ApplicationWindow {
                         RowLayout {
                             Layout.fillWidth: true
                             Text {
-                                text: "WIRELESS DEBUGGING SERVICES"
+                                text: "无线调试服务（mDNS）"
                                 color: "#718196"
                                 font.pixelSize: 9
                                 font.weight: Font.Bold
@@ -286,7 +286,7 @@ ApplicationWindow {
                                 Button {
                                     visible: modelData.serviceType === "_adb-tls-connect._tcp."
                                     enabled: !appController.wirelessOperationActive && !appController.discovering
-                                    text: "Connect"
+                                    text: "连接"
                                     onClicked: appController.connectWirelessService(modelData.endpoint)
                                 }
                             }
@@ -297,7 +297,7 @@ ApplicationWindow {
                             color: "#263241"
                         }
                         Text {
-                            text: "PAIR NEW WIRELESS DEVICE"
+                            text: "配对新无线设备"
                             color: "#718196"
                             font.pixelSize: 9
                             font.weight: Font.Bold
@@ -307,19 +307,19 @@ ApplicationWindow {
                             TextField {
                                 id: pairingEndpoint
                                 Layout.fillWidth: true
-                                placeholderText: "Phone pairing address · host:port"
+                                placeholderText: "手机配对地址（主机:端口）"
                                 selectByMouse: true
                             }
                             TextField {
                                 id: pairingCode
                                 Layout.preferredWidth: 118
-                                placeholderText: "6-digit code"
+                                placeholderText: "六位配对码"
                                 echoMode: TextInput.Password
                                 maximumLength: 6
                                 inputMethodHints: Qt.ImhDigitsOnly
                             }
                             Button {
-                                text: "Pair"
+                                text: "配对"
                                 enabled: !appController.wirelessOperationActive && !appController.discovering
                                 onClicked: {
                                     appController.pairWirelessDevice(pairingEndpoint.text, pairingCode.text)
@@ -328,7 +328,7 @@ ApplicationWindow {
                             }
                         }
                         Text {
-                            text: "Security note: ADB receives the pairing code as a process argument; privileged local process-inspection tools may be able to observe it while pairing runs."
+                            text: "安全提示：配对码会作为进程参数传递给 ADB；配对期间，具有足够权限的本机进程检查工具可能读取到该参数。"
                             color: "#D4A85D"
                             font.pixelSize: 9
                             wrapMode: Text.WordWrap
@@ -345,7 +345,7 @@ ApplicationWindow {
                             }
                             Button {
                                 visible: appController.wirelessOperationActive
-                                text: "Cancel"
+                                text: "取消操作"
                                 onClicked: appController.cancelWirelessOperation()
                             }
                         }
@@ -363,9 +363,9 @@ ApplicationWindow {
                         anchors.fill: parent
                         anchors.margins: 18
                         spacing: 9
-                        Text { text: "SESSION"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
+                        Text { text: "会话状态"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
                         Text { text: appController.sessionStatus; color: "#F0F4F8"; font.pixelSize: 19; font.weight: Font.DemiBold }
-                        Text { text: "No audio or video session is running."; color: "#8493A5"; font.pixelSize: 11 }
+                        Text { text: "当前没有正在运行的音频或视频会话。"; color: "#8493A5"; font.pixelSize: 11 }
                     }
                 }
 
@@ -381,10 +381,10 @@ ApplicationWindow {
                         anchors.fill: parent
                         anchors.margins: 18
                         spacing: 10
-                        Text { text: "PERFORMANCE"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
-                        Text { text: "No measurements yet"; color: "#F0F4F8"; font.pixelSize: 18; font.weight: Font.DemiBold }
+                        Text { text: "性能监测"; color: "#8292A6"; font.pixelSize: 10; font.weight: Font.Bold }
+                        Text { text: "暂无性能数据"; color: "#F0F4F8"; font.pixelSize: 18; font.weight: Font.DemiBold }
                         Text {
-                            text: "Latency, jitter, frame rate and audio buffer metrics will appear after a real session is connected. No placeholder performance numbers are shown."
+                            text: "建立真实会话后，将在此显示延迟、抖动、帧率和音频缓冲区指标。当前不会显示虚构的性能数值。"
                             color: "#8493A5"
                             font.pixelSize: 12
                             wrapMode: Text.WordWrap
