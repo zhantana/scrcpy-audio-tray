@@ -125,7 +125,7 @@ bool AdbWirelessOperationCoordinator::pair(
 }
 
 bool AdbWirelessOperationCoordinator::connect(const QString &endpoint) {
-    Request request;
+    AdbWirelessOperationRequest request;
     request.kind = AdbWirelessOperationKind::Connect;
     request.endpoint = endpoint;
     return submit(std::move(request));
