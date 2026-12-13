@@ -1,4 +1,12 @@
-# Design: artifact-specific license and notices gate
+# Design: phased, artifact-specific license and notices gate
+
+## Confirmed distribution strategy
+
+The user selected a two-stage plan:
+1. **Primary: personal use on the user's own Windows computer.** Optimize for reliable local installation and operation. Do not publish binary installers or bundle third-party runtime dependencies for redistribution during this phase.
+2. **Secondary: free public distribution.** Treat this as a separate release milestone requiring a complete artifact-specific license and notices review before publication.
+
+Commercial distribution is not currently planned. This decision does not waive obligations that may apply to copying, modification, or redistribution; the actual activity and license terms govern.
 
 ## Inputs of record
 
@@ -7,7 +15,16 @@
 - The current CI baseline is a MINGW64 build against package-managed FFmpeg/SDL/libusb, not an exact reproduction of every upstream release script build step.
 - The current native-v2 CMake target links Qt Quick and Qt Quick Controls 2. The final Qt deployment module set is not yet defined.
 
-## Required inventory
+## Phase A — personal-use engineering
+
+- Build and test locally/CI; do not publish a binary installer or third-party runtime bundle as a release artifact.
+- Maintain exact dependency provenance: package/source version, immutable source or package identity, license identifier, source URL and checksums where available.
+- Keep required upstream license/copyright notices and mark modified upstream files with clear change notices.
+- Prefer dependencies installed by the user or development environment when that is practical; distinguish build-time dependencies from runtime dependencies.
+- Record the actual linked/deployed module set even when the current deliverable remains private.
+- Do not claim that a private-use build is legally cleared by the CI package lock or by this engineering inventory.
+
+## Phase B — free public distribution gate
 
 For every redistributed executable, DLL, plugin, QML module, helper executable, Android server and runtime resource, capture:
 - component name, exact version, source URL and immutable source/package identity;
@@ -19,9 +36,7 @@ For every redistributed executable, DLL, plugin, QML module, helper executable, 
 
 Use the actual release staging directory as the source of truth. Do not infer shipped components solely from package-manager installation lists.
 
-## Packaging layout
-
-The release staging directory should include:
+The public release staging directory should include:
 - `THIRD-PARTY-NOTICES.txt` with component/version/copyright/license summaries;
 - `licenses/<component>/` with unmodified license texts and upstream NOTICE files;
 - `licenses/manifest.json` with versions, PURLs where available, source references, checksums and linkage classification;
@@ -31,13 +46,13 @@ Keep scrcpy's Apache-2.0 license and all required attribution notices. Preserve 
 
 ## Build and release gate
 
-1. Stage the actual Windows release candidate.
+1. Stage the actual free-public-release candidate.
 2. Enumerate imported DLLs, Qt plugins/QML modules, helper binaries and Android server payload.
 3. Match every deployed file to a pinned package/source component and checksum.
 4. Generate and validate notices and license text coverage.
 5. Verify LGPL shared-library replacement/relinking and corresponding-source obligations for the actual distribution model.
-6. Record any unresolved or ambiguous terms as release blockers and obtain legal review before public redistribution.
+6. Record any unresolved or ambiguous terms as release blockers and obtain appropriate legal review before public redistribution.
 
 ## Explicit limitations
 
-The CI package lock is a build reproducibility control, not a license grant. A successful build or an upstream license inventory does not establish redistribution compliance. No final compliance assertion is allowed until the exact staged artifact and distribution model have been reviewed.
+The CI package lock is a build reproducibility control, not a license grant. A successful build or an upstream license inventory does not establish redistribution compliance. No final compliance assertion is allowed until the exact staged artifact and public distribution model have been reviewed.
