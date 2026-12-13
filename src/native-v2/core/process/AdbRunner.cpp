@@ -52,6 +52,8 @@ AdbResult AdbRunner::run(const AdbCommand &command,
         return result;
     }
     result.started = true;
+    result.persistentChildrenMayOutlive =
+        command.processTreePolicy == ProcessTreePolicy::PreservePersistentChildren;
 
     const qint64 runStartedAt = elapsed.elapsed();
     bool terminationRequested = false;
