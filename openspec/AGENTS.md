@@ -16,7 +16,7 @@
 
 ## 硬性规则
 
-- **不改 scrcpy 源码**，只用官方发布包。
+- **允许修改 scrcpy 源码，但必须受控管理**：只能基于官方 Genymobile/scrcpy 的明确 tag/commit 建立可追溯的 fork、submodule/subtree 或 patch series；每组源码修改必须先有 OpenSpec proposal/design/tasks，记录修改范围、原因、协议影响、许可证、测试和回滚方案。禁止直接修改解压后的发布包、依赖缓存或不可追踪的本地副本。保留官方未修改版本作为对照与回退基线。
 - `.bat` 写完必须转 **GBK + CRLF**，否则中文会截断。
 - `.ps1` 写完必须转 **UTF-8 BOM + CRLF**。
 - 写 `.bat` 时避免：`for /d` 多级通配、`title` 里出现 `->`、UTF-8 下长中文行。
