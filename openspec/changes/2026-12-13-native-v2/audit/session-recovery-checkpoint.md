@@ -164,3 +164,16 @@ The following work was added after the earlier checkpoint:
 - OpenSpec change `2026-12-13-adb-async-discovery`: tasks 1–9 complete; task 10 remains open until manual execution on a real Windows host with real Platform Tools and an Android device.
 - The latest branch contains subsequent documentation-only checkpoint commits after the tested source SHA. The test evidence must be attributed to `5081a53e...`, not automatically to later branch HEAD.
 - No claim of real ADB server persistence, USB/Wi-Fi physical-device discovery, screen/audio capture, WASAPI, or end-to-end latency acceptance.
+
+## Recovery update: ADB mDNS service visibility (2026-12-13 08:38 UTC)
+
+- New OpenSpec change: `openspec/changes/2026-12-13-mdns-service-visibility/` (proposal, design, tasks).
+- AppController now exposes `discoveredServices` and `mdnsStatus`; parsed mDNS service instance/type/endpoint records are mapped to read-only QVariant models.
+- QML displays advertised wireless debugging services separately from the records returned by `adb devices -l`; it displays service instance + service type and endpoint.
+- Successful empty mDNS results and mDNS query failures have different UI status text. No pair/connect/disconnect or forwarding/session action was added.
+- AppController tests verify service field mapping, advertised-service count, successful empty result and query-failure status.
+- Windows CI [run 49087898411](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087898411), job `150997543361`, passed on exact source SHA `89c730c7714d5606602b5005393ad3c1438d69da`.
+- Windows Server 2025 / MINGW64 Release configure/build passed; CTest `1/1` passed in 4.68 seconds; QML offscreen `--smoke-test` passed.
+- Artifact [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087898411/artifacts/16664774610), ID `16664774610`.
+- GitHub compare from pre-change checkpoint `d5704b7246c810e6add8711d0fd9c23d0b145a14` to source `89c730c7714d5606602b5005393ad3c1438d69da` shows only the new OpenSpec change and `src/native-v2/**`; no `legacy/**` or `src/PhoneAudioTray/**` changes.
+- Real Android wireless debugging discovery is not validated. Task 8 remains open until tested with real Platform Tools and a physical device on the user's Windows PC.
