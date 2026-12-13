@@ -1,12 +1,14 @@
 #pragma once
 
 #include "AdbDiscoverySnapshot.h"
+#include "AdbWirelessOperationResult.h"
 
 #include <QObject>
 #include <QString>
 #include <QVariantList>
 
 class AdbDiscoveryCoordinator;
+class AdbWirelessOperationCoordinator;
 
 class AppController final : public QObject {
     Q_OBJECT
