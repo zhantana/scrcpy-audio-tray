@@ -53,12 +53,12 @@ int main(int argc, char *argv[]) {
         qint64 childPid = 0;
         const bool started = QProcess::startDetached(
             QCoreApplication::applicationFilePath(),
-            {QStringLiteral("--sleep-ms"), QStringLiteral("60000")},
+            {QStringLiteral("--sleep-ms"), QStringLiteral("10000")},
             QString(), &childPid);
         if (!started) return 4;
         QTextStream out(stdout);
         out << childPid << Qt::endl;
-        QThread::msleep(60000);
+        QThread::msleep(10000);
         return 0;
     }
 
