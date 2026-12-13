@@ -70,6 +70,7 @@ jobs:
         shell: msys2 {0}
         run: |
           set -o pipefail
+          ./build-native-v2/tests/native-v2-tests.exe -v2 2>&1 | tee ci-evidence-native-v2/qt-test-direct.log
           ctest --test-dir build-native-v2 --output-on-failure --verbose 2>&1 | tee ci-evidence-native-v2/ctest.log
 
       - name: Load native v2 QML offscreen
