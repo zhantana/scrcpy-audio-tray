@@ -55,8 +55,9 @@ A device record distinguishes physical identity from transport identity:
 - Drain both output streams continuously while retaining only the configured maximum bytes. Continue draining after the cap and set `outputTruncated`.
 - Use a monotonic elapsed timer for startup and total timeout.
 - Cancellation is an explicit atomic token.
-- On Windows, immediately open the child process by PID and assign it to a Job Object configured with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. Closing the job terminates the process tree on timeout/cancellation.
-- If Job Object assignment fails, record the containment failure and terminate the direct child; do not claim tree cleanup succeeded.
+- Current prototype limitation: QProcess starts the child before the PID is assigned to a Job Object, leaving a descendant-creation race. `processTreeContained` only reports whether assignment succeeded; it does not prove descendants created before assignment are contained.
+- Do not claim reliable Windows process-tree teardown until the suspended `CreateProcessW` launch design in `2026-12-13-windows-job-object-launch` is implemented and parent/descendant regression tests pass.
+- If Job Object assignment fails in the current prototype, record the containment failure and terminate the direct child; do not claim tree cleanup succeeded.
 - Return exit code, stdout, stderr, timeout/cancel flags, truncation flag and process-tree-containment status.
 - Do not log PINs, command secrets or unredacted sensitive output.
 
