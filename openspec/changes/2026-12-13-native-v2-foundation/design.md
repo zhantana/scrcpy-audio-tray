@@ -24,8 +24,7 @@ src/native-v2/
     Main.qml
   tests/
     CMakeLists.txt
-    DeviceIdentityTest.cpp
-    AdbRunnerTest.cpp
+    AdbRunnerTest.cpp  # single Qt Test main: device identity + process runner cases
     ProcessTestHelper.cpp
 ```
 
