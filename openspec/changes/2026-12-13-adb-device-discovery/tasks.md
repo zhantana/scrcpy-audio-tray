@@ -8,7 +8,7 @@
 - [x] 6. Implement strict host:port, pairing-code and serial validators.
 - [x] 7. Add fixture-based tests for parser, validators and command argument boundaries.
 - [x] 8. Integrate device discovery snapshot with DeviceIdentity without model-name merging.
-- [ ] 9. Run Windows CI and record exact source SHA, job logs, CTest output and artifact.
+- [x] 9. Run Windows CI and record exact source SHA, job logs, CTest output and artifact.
 - [ ] 10. Add manual real-platform-tools integration checklist for ADB server persistence and pipe EOF; do not mark complete until run on Windows.
 - [x] 11. Keep UI disconnected state truthful until the asynchronous coordinator is implemented and verified.
 
@@ -37,3 +37,12 @@
 - Added the app target's missing core/device and core/process include directories in commit `4c2af9ee837943145099cfbe881af8bbe499b85c`; the later fake-adb staging and trusted-basename changes are included in the newer CI run.
 - The latest CI run for the corrected source is pending; no parser/client test-pass claim is made yet.
 - The verbose CTest workflow run [49085210810](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085210810) confirmed the test executable returned failure, but Qt Test emitted no per-case diagnostics. Updated the CTest command to pass Qt Test's -v1 switch so the next run identifies the exact failing slot (commit `edc840073f88b53260b6303634a0a4d18d0175bb`).
+
+## Successful ADB client/parser Windows CI checkpoint (2026-12-13)
+
+- Workflow run [49085365909](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085365909) checked out source commit `dccc8922245434590ec574aac9fd0d2f9dee0b4c` and completed successfully.
+- Job: `150989452253`. The native application and tests compiled; CTest passed `1/1` in 2.19 seconds; QML offscreen smoke passed; evidence artifact uploaded.
+- The successful run covers the staged adb.exe fixture, binary version probe, process policy metadata, devices -l parsing, distinct same-model identities, mDNS identity, connect/pair/get-state argument construction and input validation.
+- Evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085365909/artifacts/16664071457).
+- The follow-up CTest -v1 diagnostic option is being validated in run 49085456629; it changes test reporting only.
+- Task 10 remains open for real platform-tools integration on a Windows host. CI uses a fake adb.exe fixture, not the actual ADB daemon.
