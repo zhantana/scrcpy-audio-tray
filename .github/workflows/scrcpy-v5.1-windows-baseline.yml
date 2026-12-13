@@ -118,6 +118,14 @@ jobs:
           ./ucrt-hello.exe > ci-evidence/hello-output.txt
           ldd ucrt-hello.exe > ci-evidence/hello-ldd.txt 2>&1 || true
 
+      - name: Verify UCRT64 runtime from native Windows
+        shell: pwsh
+        run: |
+          $env:PATH = (Join-Path $env:RUNNER_TEMP "msys64/ucrt64/bin") + ";" + $env:PATH
+          $hello = Join-Path $env:GITHUB_WORKSPACE "ucrt-hello.exe"
+          & $hello 2>&1 | Out-File -FilePath "ci-evidence/hello-native.txt" -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "UCRT64 hello-world exited with code $LASTEXITCODE" }
+
       - name: Run release executable smoke checks (native Windows process)
         shell: pwsh
         run: |
