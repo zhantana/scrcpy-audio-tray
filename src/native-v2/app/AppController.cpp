@@ -235,3 +235,32 @@ void AppController::applyDiscoverySnapshot(const AdbDiscoverySnapshot &snapshot)
     }
     emit discoveryChanged();
 }
+
+void AppController::applyWirelessOperationResult(
+    const AdbWirelessOperationResult &result) {
+    if (result.generation == 0)
+        return;
+
+    switch (result.state) {
+    case AdbWirelessOperationState::Succeeded:
+        m_wirelessOperationState = result.kind == AdbWirelessOperationKind::Pair
+            ? QStringLiteral("Paired")
+            : QStringLiteral("Connected");
+        break;
+    case AdbWirelessOperationState::Cancelled:
+        m_wirelessOperationState = QStringLiteral("Cancelled");
+        break;
+    case AdbWirelessOperationState::Failed:
+    default:
+        m_wirelessOperationState = QStringLiteral("Failed");
+        break;
+    }
+
+    m_wirelessOperationMessage = result.message;
+    emit discoveryChanged();
+
+    // Pairing only refreshes discovery. It never issues adb connect.
+    // A successful explicit connect also refreshes the observed device state.
+    if (result.state == AdbWirelessOperationState::Succeeded)
+        refreshDevices();
+}
