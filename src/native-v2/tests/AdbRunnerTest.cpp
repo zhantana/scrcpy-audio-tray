@@ -19,6 +19,7 @@
 #include <QtTest>
 
 #include <atomic>
+#include <cstdio>
 #include <thread>
 #if defined(Q_OS_WIN)
 #  include <windows.h>
@@ -780,5 +781,18 @@ private slots:
 #endif
 };
 
-QTEST_GUILESS_MAIN(AdbRunnerTest)
+int main(int argc, char *argv[]) {
+    std::fputs("[test-main] entered\\n", stderr);
+    std::fflush(stderr);
+    QCoreApplication application(argc, argv);
+    std::fputs("[test-main] QCoreApplication constructed\\n", stderr);
+    std::fflush(stderr);
+    AdbRunnerTest testObject;
+    std::fputs("[test-main] entering QTest::qExec\\n", stderr);
+    std::fflush(stderr);
+    const int result = QTest::qExec(&testObject, argc, argv);
+    std::fprintf(stderr, "[test-main] QTest::qExec returned %d\\n", result);
+    std::fflush(stderr);
+    return result;
+}
 #include "AdbRunnerTest.moc"
