@@ -174,7 +174,7 @@ ApplicationWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 320
+                    Layout.preferredHeight: 360
                     radius: 13
                     color: "#111821"
                     border.color: "#263241"
@@ -269,7 +269,7 @@ ApplicationWindow {
                                 width: ListView.view.width
                                 spacing: 8
                                 Text {
-                                    text: modelData.serviceInstance
+                                    text: modelData.serviceInstance + " · " + modelData.serviceType
                                     color: "#DCE6F1"
                                     font.pixelSize: 11
                                     Layout.preferredWidth: 190
