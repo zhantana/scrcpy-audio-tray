@@ -1,0 +1,107 @@
+name: scrcpy v5.1 Windows baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v2-native-architecture
+    paths:
+      - ".github/workflows/scrcpy-v5.1-windows-baseline.yml"
+      - "third_party/scrcpy"
+      - "third_party/patches/scrcpy/**"
+      - "openspec/changes/2026-12-13-scrcpy-windows-baseline-ci/**"
+  pull_request:
+    branches:
+      - v2-native-architecture
+    paths:
+      - ".github/workflows/scrcpy-v5.1-windows-baseline.yml"
+      - "third_party/scrcpy"
+      - "third_party/patches/scrcpy/**"
+      - "openspec/changes/2026-12-13-scrcpy-windows-baseline-ci/**"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-ucrt64:
+    name: Build upstream v5.1 (Windows x64 / UCRT64)
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout project and pinned scrcpy submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up MSYS2 UCRT64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            make
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-ffmpeg
+            mingw-w64-ucrt-x86_64-libusb
+
+      - name: Verify pinned upstream revision
+        shell: msys2 {0}
+        run: |
+          test "$(git -C third_party/scrcpy rev-parse HEAD)" = "3d624f8bab1295f3e8afc104296024128f62189a"
+          mkdir -p ci-evidence
+          git -C third_party/scrcpy rev-parse HEAD > ci-evidence/scrcpy-commit.txt
+          gcc --version > ci-evidence/toolchain.txt
+          meson --version >> ci-evidence/toolchain.txt
+          ninja --version >> ci-evidence/toolchain.txt
+          pacman -Q > ci-evidence/msys2-packages.txt
+
+      - name: Download and verify official v5.1 Android server
+        shell: pwsh
+        run: |
+          $url = "https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-server-v5.1"
+          Invoke-WebRequest -Uri $url -OutFile "scrcpy-server-v5.1"
+          $actual = (Get-FileHash "scrcpy-server-v5.1" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = "7adb82c9634e015df3b34d7eef44a2a0fde4cd2a5d302a886e438e47f15c1739"
+          if ($actual -ne $expected) {
+            throw "scrcpy-server SHA-256 mismatch: $actual"
+          }
+          "sha256=$actual" | Out-File -FilePath ci-evidence/server-artifact.txt -Encoding ascii
+
+      - name: Configure upstream Meson build
+        shell: msys2 {0}
+        run: |
+          meson setup build-scrcpy third_party/scrcpy \
+            --buildtype=release \
+            --strip \
+            -Dportable=true \
+            -Dprebuilt_server=scrcpy-server-v5.1 \
+            -Dd3d11va=true
+
+      - name: Build upstream host client
+        shell: msys2 {0}
+        run: |
+          ninja -C build-scrcpy
+          cp build-scrcpy/meson-logs/meson-log.txt ci-evidence/meson-log.txt
+          cp build-scrcpy/meson-info/intro-buildoptions.json ci-evidence/meson-buildoptions.json
+
+      - name: Run upstream tests and smoke checks
+        shell: msys2 {0}
+        run: |
+          meson test -C build-scrcpy --print-errorlogs
+          build-scrcpy/app/scrcpy.exe --version > ci-evidence/scrcpy-version.txt
+          build-scrcpy/app/scrcpy.exe --help > ci-evidence/scrcpy-help.txt
+
+      - name: Upload baseline build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrcpy-v5.1-windows-baseline
+          path: ci-evidence/
+          if-no-files-found: warn
+          retention-days: 30
