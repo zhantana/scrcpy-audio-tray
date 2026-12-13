@@ -7,10 +7,14 @@
 - [ ] 0.4 Establish repeatable audio/video latency, jitter, FPS, dropped-frame, CPU/GPU, memory and reconnect baselines.
 - [ ] 0.5 Create a physical-device test matrix: Android versions, chipsets, USB transports, Wi-Fi, screen resolutions and audio outputs.
 - [ ] 0.6 Verify scrcpy source/server version, licensing, build dependencies and protocol behavior.
+- [ ] 0.7 Resolve the project-rule conflict between “official scrcpy binaries only / do not modify source” and the proposed controlled upstream host-component reuse; no upstream source work before an explicit OpenSpec amendment.
+- [ ] 0.8 Map every authoritative and archived OpenSpec scenario to a concrete automated/manual acceptance test, including evidence owner and environment.
+- [ ] 0.9 Resolve initial session concurrency, audio routing, startup behavior, PIN migration consent, embedding policy and Windows target matrix.
+- [ ] 0.10 Validate device identity, ADB process safety, secret storage, keep-awake restoration and owned-process lifecycle against the follow-up audit.
 
 ## Phase 1 — OpenSpec and engineering foundation
 - [ ] 1.1 Approve the native C++/Qt architecture and freeze the v1 compatibility contract.
-- [ ] 1.2 Define capability specs: device discovery, pairing, session lifecycle, audio, video, controls, hotkeys, tray, unlock, configuration, diagnostics and packaging.
+- [ ] 1.2 Define capability specs: device identity/discovery, safe ADB process execution, session lifecycle, audio, video, controls, hotkeys, tray, unlock/secret storage, configuration, diagnostics and packaging.
 - [ ] 1.3 Add CMake/Ninja/MSVC project skeleton and pinned dependency manifest.
 - [ ] 1.4 Add unit/integration test projects and Windows CI build.
 - [ ] 1.5 Add structured logging, crash handling, redaction and support bundle.
