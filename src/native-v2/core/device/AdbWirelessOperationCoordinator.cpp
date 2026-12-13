@@ -165,8 +165,8 @@ void AdbWirelessOperationCoordinator::handleWorkerFinished(
         return;
     m_active = false;
     m_activeCancellation.reset();
-    emit operationFinished(result);
     emit activeChanged(false);
+    emit operationFinished(result);
 }
 
 #include "AdbWirelessOperationCoordinator.moc"
