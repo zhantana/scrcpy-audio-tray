@@ -180,6 +180,7 @@ private slots:
 
         const AdbResult result = AdbRunner{}.run(command);
         QVERIFY(result.started);
+        QVERIFY(result.processTreeContained);
         QVERIFY(result.timedOut);
         bool pidOk = false;
         const qint64 childPid = QString::fromUtf8(result.standardOutput).trimmed()
@@ -214,6 +215,7 @@ private slots:
         worker.join();
 
         QVERIFY(result.started);
+        QVERIFY(result.processTreeContained);
         QVERIFY(result.cancelled);
         bool pidOk = false;
         const qint64 childPid = QString::fromUtf8(result.standardOutput).trimmed()
@@ -231,6 +233,34 @@ private slots:
             QCOMPARE(GetLastError(), static_cast<DWORD>(ERROR_INVALID_PARAMETER));
         }
     }
+    void preservePersistentChildrenLeavesDescendantAlive() {
+        AdbCommand command;
+        command.executablePath = helperPath();
+        command.arguments = {QStringLiteral("--spawn-child")};
+        command.timeoutMs = 300;
+        command.processTreePolicy = ProcessTreePolicy::PreservePersistentChildren;
+
+        const AdbResult result = AdbRunner{}.run(command);
+        QVERIFY(result.started);
+        QVERIFY(!result.processTreeContained);
+        QVERIFY(result.persistentChildrenMayOutlive);
+        QVERIFY(result.timedOut);
+
+        bool pidOk = false;
+        const qint64 childPid = QString::fromUtf8(result.standardOutput).trimmed()
+                                    .toLongLong(&pidOk);
+        QVERIFY(pidOk);
+        QVERIFY(childPid > 0);
+
+        HANDLE child = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE,
+                                   static_cast<DWORD>(childPid));
+        QVERIFY2(child != nullptr, "persistent test descendant should still exist");
+        QCOMPARE(WaitForSingleObject(child, 0), static_cast<DWORD>(WAIT_TIMEOUT));
+        QVERIFY(TerminateProcess(child, 1));
+        QCOMPARE(WaitForSingleObject(child, 3000), static_cast<DWORD>(WAIT_OBJECT_0));
+        CloseHandle(child);
+    }
+
 #endif
 };
 
