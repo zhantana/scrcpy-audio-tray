@@ -425,7 +425,7 @@ private slots:
     void adbPairConnectAndDeviceCommandsUseStructuredArguments() {
         const AdbClient client(AdbClient::probe(adbFixturePath()));
 
-        const AdbResult connectResult = client.connectService(QStringLiteral("192.0.2.50:5555"));
+        const AdbResult connectResult = client.connect(QStringLiteral("192.0.2.50:5555"));
         QVERIFY(connectResult.succeeded());
         QCOMPARE(normalizeNewlines(connectResult.standardOutput),
                  QByteArray("connect\n192.0.2.50:5555\n"));
@@ -446,11 +446,11 @@ private slots:
     void adbInputValidationRejectsMalformedValuesBeforeLaunch() {
         const AdbClient client(AdbClient::probe(adbFixturePath()));
 
-        const AdbResult badEndpoint = client.connectService(QStringLiteral("192.0.2.50:5555;shutdown"));
+        const AdbResult badEndpoint = client.connect(QStringLiteral("192.0.2.50:5555;shutdown"));
         QVERIFY(!badEndpoint.started);
         QVERIFY(!badEndpoint.errorString.isEmpty());
 
-        const AdbResult badPort = client.connectService(QStringLiteral("192.0.2.50:65536"));
+        const AdbResult badPort = client.connect(QStringLiteral("192.0.2.50:65536"));
         QVERIFY(!badPort.started);
 
         const AdbResult badPairingCode =
