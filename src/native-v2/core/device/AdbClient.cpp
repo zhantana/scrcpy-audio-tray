@@ -70,7 +70,8 @@ const AdbBinaryInfo &AdbClient::binaryInfo() const {
     return m_binary;
 }
 
-AdbBinaryInfo AdbClient::probe(const QString &executablePath, const AdbRunner &runner) {
+AdbBinaryInfo AdbClient::probe(const QString &executablePath, const AdbRunner &runner,
+                               const std::atomic_bool *cancellation) {
     AdbBinaryInfo info;
     const QFileInfo file(executablePath);
     if (!file.isAbsolute() || !file.exists() || !file.isFile()
@@ -99,7 +100,7 @@ AdbBinaryInfo AdbClient::probe(const QString &executablePath, const AdbRunner &r
     command.timeoutMs = 5000;
     command.maxStdoutBytes = 32 * 1024;
     command.maxStderrBytes = 32 * 1024;
-    const AdbResult result = runner.run(command);
+    const AdbResult result = runner.run(command, cancellation);
     if (!result.succeeded()) {
         info.validationError = result.errorString.isEmpty()
             ? QStringLiteral("ADB version probe failed with exit code %1").arg(result.exitCode)
@@ -129,7 +130,8 @@ AdbResult AdbClient::validationFailure(const QString &message) {
     return result;
 }
 
-AdbResult AdbClient::run(const QStringList &arguments) const {
+AdbResult AdbClient::run(const QStringList &arguments,
+                         const std::atomic_bool *cancellation) const {
     if (!isReady()) return validationFailure(m_error);
 
     AdbCommand command;
@@ -137,49 +139,50 @@ AdbResult AdbClient::run(const QStringList &arguments) const {
     command.arguments = arguments;
     // ADB client commands may bootstrap the shared detached Windows server.
     command.processTreePolicy = ProcessTreePolicy::PreservePersistentChildren;
-    return m_runner.run(command);
+    return m_runner.run(command, cancellation);
 }
 
-AdbResult AdbClient::version() const {
-    return run({QStringLiteral("--version")});
+AdbResult AdbClient::version(const std::atomic_bool *cancellation) const {
+    return run({QStringLiteral("--version")}, cancellation);
 }
 
-AdbResult AdbClient::devices() const {
-    return run({QStringLiteral("devices"), QStringLiteral("-l")});
+AdbResult AdbClient::devices(const std::atomic_bool *cancellation) const {
+    return run({QStringLiteral("devices"), QStringLiteral("-l")}, cancellation);
 }
 
-AdbResult AdbClient::mdnsServices() const {
-    return run({QStringLiteral("mdns"), QStringLiteral("services")});
+AdbResult AdbClient::mdnsServices(const std::atomic_bool *cancellation) const {
+    return run({QStringLiteral("mdns"), QStringLiteral("services")}, cancellation);
 }
 
-AdbResult AdbClient::startServer() const {
-    return run({QStringLiteral("start-server")});
+AdbResult AdbClient::startServer(const std::atomic_bool *cancellation) const {
+    return run({QStringLiteral("start-server")}, cancellation);
 }
 
-AdbResult AdbClient::connect(const QString &endpoint) const {
+AdbResult AdbClient::connect(const QString &endpoint, const std::atomic_bool *cancellation) const {
     if (!isValidEndpoint(endpoint))
         return validationFailure(QStringLiteral("Invalid ADB endpoint; expected host:port"));
-    return run({QStringLiteral("connect"), endpoint.trimmed()});
+    return run({QStringLiteral("connect"), endpoint.trimmed()}, cancellation);
 }
 
-AdbResult AdbClient::pair(const QString &endpoint, const QString &pairingCode) const {
+AdbResult AdbClient::pair(const QString &endpoint, const QString &pairingCode,
+                          const std::atomic_bool *cancellation) const {
     if (!isValidEndpoint(endpoint))
         return validationFailure(QStringLiteral("Invalid ADB pairing endpoint"));
     if (!isValidPairingCode(pairingCode))
         return validationFailure(QStringLiteral("Pairing code must contain exactly six ASCII digits"));
-    return run({QStringLiteral("pair"), endpoint.trimmed(), pairingCode});
+    return run({QStringLiteral("pair"), endpoint.trimmed(), pairingCode}, cancellation);
 }
 
-AdbResult AdbClient::disconnect(const QString &endpoint) const {
+AdbResult AdbClient::disconnect(const QString &endpoint, const std::atomic_bool *cancellation) const {
     if (!isValidEndpoint(endpoint))
         return validationFailure(QStringLiteral("Invalid ADB disconnect endpoint"));
-    return run({QStringLiteral("disconnect"), endpoint.trimmed()});
+    return run({QStringLiteral("disconnect"), endpoint.trimmed()}, cancellation);
 }
 
-AdbResult AdbClient::getState(const QString &serial) const {
+AdbResult AdbClient::getState(const QString &serial, const std::atomic_bool *cancellation) const {
     if (!isValidSerial(serial))
         return validationFailure(QStringLiteral("Invalid ADB serial"));
-    return run({QStringLiteral("-s"), serial, QStringLiteral("get-state")});
+    return run({QStringLiteral("-s"), serial, QStringLiteral("get-state")}, cancellation);
 }
 
 bool AdbClient::isValidEndpoint(const QString &endpoint) {
