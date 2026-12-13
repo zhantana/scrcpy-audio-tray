@@ -11,7 +11,7 @@ AppController::AppController(const QString &adbPath, QObject *parent)
     : QObject(parent),
       m_discovery(new AdbDiscoveryCoordinator(adbPath, this)),
       m_wirelessOperation(new AdbWirelessOperationCoordinator(adbPath, this)) {
-    connectService(m_discovery, &AdbDiscoveryCoordinator::discoveringChanged,
+    QObject::connect(m_discovery, &AdbDiscoveryCoordinator::discoveringChanged,
             this, [this](bool discovering) {
         m_discovering = discovering;
         if (discovering) {
@@ -22,16 +22,16 @@ AppController::AppController(const QString &adbPath, QObject *parent)
         }
         emit discoveryChanged();
     });
-    connectService(m_discovery, &AdbDiscoveryCoordinator::snapshotReady,
+    QObject::connect(m_discovery, &AdbDiscoveryCoordinator::snapshotReady,
             this, &AppController::applyDiscoverySnapshot);
-    connectService(m_wirelessOperation, &AdbWirelessOperationCoordinator::activeChanged,
+    QObject::connect(m_wirelessOperation, &AdbWirelessOperationCoordinator::activeChanged,
             this, [this](bool active) {
         m_wirelessOperationActive = active;
         if (active)
             m_wirelessOperationState = QStringLiteral("Running");
         emit discoveryChanged();
     });
-    connectService(m_wirelessOperation, &AdbWirelessOperationCoordinator::operationFinished,
+    QObject::connect(m_wirelessOperation, &AdbWirelessOperationCoordinator::operationFinished,
             this, &AppController::applyWirelessOperationResult);
 }
 
