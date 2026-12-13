@@ -2,7 +2,7 @@
 
 ## Requirement: Controlled upstream source reuse
 
-The native backend MAY reuse or maintain a fork of upstream scrcpy host-side components only through an explicit OpenSpec change. The project MUST NOT silently modify an upstream release archive or vendor an untracked local patch.
+The native backend MAY modify, reuse, vendor or maintain a fork of upstream scrcpy host-side and Android server components through an explicit OpenSpec change. The project MUST NOT silently modify an upstream release archive, dependency cache or vendor an untracked local patch. The untouched official release MUST remain available as a comparison and rollback baseline.
 
 ### Scenario: Upstream code is reused
 - WHEN a scrcpy source component is copied, linked, patched or forked
@@ -19,6 +19,20 @@ The native backend MAY reuse or maintain a fork of upstream scrcpy host-side com
 - WHEN a new scrcpy release is evaluated
 - THEN the project MUST run protocol, media, device compatibility and performance regression tests before adoption
 - AND MUST retain a known-good rollback version.
+
+## Requirement: Controlled source build and protocol pairing
+
+Any maintained scrcpy fork MUST pin an immutable upstream tag and commit, retain a reviewable patch series, and document build inputs and rollback. Host and Android server protocol changes MUST be versioned and tested together. Host-only changes SHOULD be preferred when they satisfy the requirement; server modifications require an explicit technical rationale.
+
+### Scenario: Reproducible fork build
+- WHEN a fork build is prepared
+- THEN the build MUST identify its upstream commit and exact local patches
+- AND MUST be reproducible from a clean checkout with pinned dependencies.
+
+### Scenario: Rollback to official baseline
+- WHEN a fork regression blocks a release
+- THEN the application MUST be able to return to the recorded untouched official baseline
+- AND the rollback procedure MUST be documented and tested.
 
 ## Requirement: Third-party dependency compliance
 
