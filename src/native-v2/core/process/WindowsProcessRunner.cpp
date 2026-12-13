@@ -238,7 +238,16 @@ AdbResult WindowsProcessRunner::run(
     }
     UniqueHandle process(processInfo.hProcess);
     UniqueHandle thread(processInfo.hThread);
-    result.started = true;
+
+    if (GetTickCount64() - startedAt
+        > static_cast<ULONGLONG>(command.startupTimeoutMs)) {
+        TerminateProcess(process.get(), 1);
+        WaitForSingleObject(process.get(), INFINITE);
+        result.timedOut = true;
+        result.errorString = QStringLiteral("Process creation exceeded startup timeout");
+        result.elapsedMs = static_cast<qint64>(GetTickCount64() - startedAt);
+        return result;
+    }
 
     if (!AssignProcessToJobObject(job.get(), process.get())) {
         const DWORD error = GetLastError();
@@ -265,6 +274,7 @@ AdbResult WindowsProcessRunner::run(
         return result;
     }
     thread.reset();
+    result.started = true;
 
     Capture stdoutCapture, stderrCapture;
     std::mutex stdoutMutex, stderrMutex;
