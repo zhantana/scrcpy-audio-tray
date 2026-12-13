@@ -70,7 +70,15 @@ jobs:
         shell: msys2 {0}
         run: |
           set -o pipefail
-          ./build-native-v2/native-v2-tests.exe -v2 2>&1 | tee ci-evidence-native-v2/qt-test-direct.log
+          ls -l ./build-native-v2/native-v2-tests.exe
+          ldd ./build-native-v2/native-v2-tests.exe > ci-evidence-native-v2/test-runtime-dependencies.txt 2>&1 || true
+          set +e
+          ./build-native-v2/native-v2-tests.exe -v2 > ci-evidence-native-v2/qt-test-direct.log 2>&1
+          test_status=$?
+          set -e
+          cat ci-evidence-native-v2/qt-test-direct.log
+          echo "Direct Qt test process exit status: $test_status"
+          if [ "$test_status" -ne 0 ]; then exit "$test_status"; fi
           ctest --test-dir build-native-v2 --output-on-failure --verbose 2>&1 | tee ci-evidence-native-v2/ctest.log
 
       - name: Load native v2 QML offscreen
