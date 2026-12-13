@@ -49,3 +49,11 @@ The next CI revision must run the test executable directly with Qt Test verbose 
 - The explicit main markers are visible, but QtTest itself emits no case output.
 - Next add per-test `init()/cleanup()` stderr markers around each Qt test function to identify whether a test begins, completes or fails silently. Keep this instrumentation temporary until the failing case is fixed and verified.
 - Artifact: [16665519485](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089917688/artifacts/16665519485).
+
+## Per-test boundary result
+
+- Workflow [49090155161](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49090155161) compiled successfully.
+- Every existing and newly added test method emitted both `init()` begin and `cleanup()` end markers, including all wireless pairing/connect tests. No test hung and the process reached the end of the suite.
+- Despite that, `QTest::qExec` returned `1` and the QtTest logger emitted no failure details.
+- Artifact: [16665289204](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49090155161/artifacts/16665289204).
+- Next isolate each Qt test method in an individual `QTest::qExec` invocation and print its return value. This will identify the failing test even if the default QtTest logger remains silent.
