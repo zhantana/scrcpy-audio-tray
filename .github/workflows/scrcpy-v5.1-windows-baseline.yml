@@ -113,11 +113,17 @@ jobs:
           ldd build-scrcpy-release/app/scrcpy.exe || true
           printf '%s\n' "$PATH" > ci-evidence/runtime-path.txt
 
-      - name: Run release executable smoke checks
-        shell: msys2 {0}
+      - name: Run release executable smoke checks (native Windows process)
+        shell: pwsh
         run: |
-          ./build-scrcpy-release/app/scrcpy.exe --version > ci-evidence/scrcpy-version.txt
-          ./build-scrcpy-release/app/scrcpy.exe --help > ci-evidence/scrcpy-help.txt
+          $env:PATH = (Join-Path $env:RUNNER_TEMP "msys64\\ucrt64\\bin") + ";" + $env:PATH
+          $exe = Join-Path $env:GITHUB_WORKSPACE "build-scrcpy-release\\app\\scrcpy.exe"
+          if (-not (Test-Path $exe)) { throw "scrcpy.exe not found: $exe" }
+          & $exe --version 2>&1 | Out-File -FilePath "ci-evidence\\scrcpy-version.txt" -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "scrcpy --version exited with code $LASTEXITCODE" }
+          & $exe --help 2>&1 | Out-File -FilePath "ci-evidence\\scrcpy-help.txt" -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "scrcpy --help exited with code $LASTEXITCODE" }
+          (Get-FileHash $exe -Algorithm SHA256).Hash | Out-File -FilePath "ci-evidence\\scrcpy-exe-sha256.txt" -Encoding ascii
 
       - name: Upload baseline build evidence
         if: always()
