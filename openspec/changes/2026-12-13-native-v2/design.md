@@ -38,7 +38,13 @@ The UI must never own ADB processes, sockets, codec objects, or session state. T
 - Logging: structured rolling logs with redaction of PINs, device serials, IPs, and other sensitive values.
 - Tests: Catch2 or GoogleTest for C++; Qt Test for UI/model behavior; scripted ADB fixtures; physical-device integration suite.
 
-## 3. Toolchain validation status\n\n- Qt Quick C++20/CMake/QML offscreen smoke passed under both UCRT64 and MINGW64 with Qt 6.12.1, GCC 16.2.0, CMake 4.5.1 and Ninja 1.13.2.\n- The untouched scrcpy v5.1 host compiles under UCRT64 and all 13 upstream tests pass, but the release executable fails to start with NTSTATUS 0xC0000139.\n- The MINGW64 scrcpy build/runtime workflow is in progress. Final selection remains gated on MINGW64 debug tests and native Windows version/help execution, plus license and packaging review.\n\n## 4. Module boundaries
+## 3. Toolchain validation status
+
+- Qt Quick C++20/CMake/QML offscreen smoke passed under both UCRT64 and MINGW64 with Qt 6.12.1, GCC 16.2.0, CMake 4.5.1 and Ninja 1.13.2.
+- The untouched scrcpy v5.1 host compiles under UCRT64 and all 13 upstream tests pass, but the release executable fails to start with NTSTATUS 0xC0000139.
+- The MINGW64 scrcpy build/runtime workflow is in progress. Final selection remains gated on MINGW64 debug tests and native Windows version/help execution, plus license and packaging review.
+
+## 4. Module boundaries
 
 - `app-shell`: process entry, single-instance guard, lifecycle, dependency composition.
 - `ui`: QML pages, themes, device cards, settings, status and diagnostics views.
