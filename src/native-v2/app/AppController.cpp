@@ -179,6 +179,8 @@ void AppController::cancelWirelessOperation() {
 }
 
 void AppController::applyDiscoverySnapshot(const AdbDiscoverySnapshot &snapshot) {
+    m_mdnsQuerySucceeded = snapshot.mdnsQuerySucceeded;
+
     QVariantList devices;
     for (const AdbDeviceRecord &record : snapshot.devices) {
         QString transport;
