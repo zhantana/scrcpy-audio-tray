@@ -8,6 +8,8 @@ on:
     paths:
       - "experiments/qt6-ucrt64-smoke/**"
       - ".github/workflows/qt6-mingw64-smoke.yml"
+      - "ci/msys2/mingw64-qt-packages.lock"
+      - "tools/ci/verify_msys2_lock.sh"
   pull_request:
     branches:
       - v2-native-architecture
@@ -47,6 +49,7 @@ jobs:
           cmake --version >> ci-evidence-qt/toolchain.txt
           ninja --version >> ci-evidence-qt/toolchain.txt
           pacman -Q > ci-evidence-qt/packages.txt
+          bash tools/ci/verify_msys2_lock.sh ci/msys2/mingw64-qt-packages.lock > ci-evidence-qt/package-lock-verification.txt
           qmake6 -query QT_VERSION > ci-evidence-qt/qt-version.txt
 
       - name: Configure Qt Quick CMake project
