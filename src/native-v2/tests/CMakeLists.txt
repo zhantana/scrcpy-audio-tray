@@ -22,6 +22,8 @@ add_custom_command(TARGET native-v2-process-helper POST_BUILD
 
 add_executable(native-v2-tests
     AdbRunnerTest.cpp
+    ../app/AppController.cpp
+    ../app/AppController.h
     ../core/device/DeviceIdentity.cpp
     ../core/device/DeviceIdentity.h
     ../core/device/AdbDeviceRecord.h
