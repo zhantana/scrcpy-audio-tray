@@ -47,6 +47,7 @@ add_executable(native-v2-tests
 
 target_include_directories(native-v2-tests
     PRIVATE
+        ../app
         ../core/device
         ../core/process
 )
