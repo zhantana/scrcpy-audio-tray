@@ -126,9 +126,9 @@ private slots:
         QVERIFY(!parsed.devices.at(0).identity.refersToSamePhysicalDevice(
             parsed.devices.at(1).identity));
         QCOMPARE(parsed.devices.at(0).identity.transportId, QStringLiteral("4"));
-        QCOMPARE(parsed.devices.at(0).identity.transportKind, TransportKind::Usb);
+        QVERIFY(parsed.devices.at(0).identity.transportKind == TransportKind::Usb);
         QCOMPARE(parsed.devices.at(2).state, QStringLiteral("offline"));
-        QCOMPARE(parsed.devices.at(2).identity.transportKind, TransportKind::Tcp);
+        QVERIFY(parsed.devices.at(2).identity.transportKind == TransportKind::Tcp);
         QCOMPARE(parsed.devices.at(3).state, QStringLiteral("unauthorized"));
     }
 
