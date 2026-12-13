@@ -77,3 +77,17 @@ The next CI revision must run the test executable directly with Qt Test verbose 
 - Root cause: `AppController::applyDiscoverySnapshot()` copied the advertised services but never copied `snapshot.mdnsQuerySucceeded` into the controller's `m_mdnsQuerySucceeded` gate. The default remained false, so the valid-service connect path was permanently blocked even after a successful mDNS query.
 - Corrective change: assign the query-success flag from each applied discovery snapshot before publishing the updated controller state. Add/retain a regression assertion that the advertised service is accepted after a successful snapshot.
 - CI artifact: [16667060754](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49091339346/artifacts/16667060754).
+
+
+## Successful Windows MINGW64 validation
+
+- Workflow run [49091641973](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49091641973), job `151009278529`, checked out exact source SHA `366096347d7fb2112c290178ea75142496b232ed` on `v2-native-architecture`.
+- Windows Server 2025 / MSYS2 MINGW64 package-lock verification and LF/CRLF parser regression tests passed.
+- CMake Release configure passed; all 68 Ninja build steps completed, including `AdbWirelessOperationCoordinator.cpp`, `AppController.cpp`, and the test executable.
+- Direct Qt Test executable returned exit status 0.
+- CTest: `1/1` test passed; 100% pass; 5.25 seconds.
+- Qt QML offscreen software-backend `--smoke-test` passed.
+- Evidence artifact: [16666897150](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49091641973/artifacts/16666897150).
+- This validates the automated fake-ADB and controller/coordinator test suite plus QML startup on the CI host. It does not validate a physical Android phone, real platform-tools pairing, mDNS on the user's LAN, firewall behavior, or end-to-end device acceptance.
+- Root-cause fix was `m_mdnsQuerySucceeded = snapshot.mdnsQuerySucceeded;` in `AppController::applyDiscoverySnapshot()`. The standard `QTEST_GUILESS_MAIN` entry point was restored and temporary diagnostic instrumentation removed before this passing run.
+- Protected-tree comparison for this interval: [612c97f...3660963](https://github.com/zhantana/scrcpy-audio-tray/compare/612c97fdd10b212589db83c25241593b767fa6ba...366096347d7fb2112c290178ea75142496b232ed). No `legacy/**` or `src/PhoneAudioTray/**` files appear in the changed-file set.
