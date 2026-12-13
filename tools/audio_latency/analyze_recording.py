@@ -260,6 +260,8 @@ def main() -> int:
         min_peak_score=args.min_peak_score,
         metadata_path=args.metadata,
     )
+    args.json.parent.mkdir(parents=True, exist_ok=True)
+    args.csv.parent.mkdir(parents=True, exist_ok=True)
     args.json.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     columns = [
