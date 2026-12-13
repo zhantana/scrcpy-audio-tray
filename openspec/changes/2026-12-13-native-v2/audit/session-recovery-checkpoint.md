@@ -126,3 +126,30 @@ The following work was added after the earlier checkpoint:
 - Protected branches `main`, `v1-stable`, and `v2-rewrite` remain out of scope.
 
 - The OpenSpec checkpoint documents have been fetched again from the remote branch after each write; this verifies their committed contents, not local working-tree state.
+
+## Recovery update: asynchronous ADB discovery coordinator (2026-12-13 08:28 UTC)
+
+### OpenSpec and implementation
+
+- New OpenSpec change: `openspec/changes/2026-12-13-adb-async-discovery/` (proposal, design, tasks and manual Windows integration checklist).
+- Cancellation now propagates through `AdbBinaryResolver`, `AdbClient::probe` and ADB commands into the existing `AdbRunner` cancellation token.
+- Added `AdbDiscoverySnapshot` with explicit Ready/Error/Cancelled states, separate device-list and mDNS success flags, typed device/service records and diagnostics.
+- Added a dedicated QThread worker and coordinator. Refresh generations are monotonic; a newer refresh cancels the active request and replaces any pending request; stale results are suppressed.
+- AppController now exposes discovery state, status, discovered devices, and refresh/cancel invokables. QML has refresh/cancel controls and a real ADB device list. Session status remains explicitly inactive.
+- Initial fake-ADB tests cover successful discovery snapshot publication and cancellation before queued work starts. More complete in-flight supersession, shutdown-race, device-list failure and mDNS partial-failure fixtures remain open.
+- Manual physical-host checklist is at `openspec/changes/2026-12-13-adb-async-discovery/audit/manual-windows-integration.md`.
+
+### CI evidence
+
+- Latest Windows CI run [49087015287](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087015287), job `150994722056`, passed.
+- Exact checked-out source SHA: `812fe8f49b5312d1e3ec2d84a9f3e35e7b0e5ba3`.
+- Windows Server 2025 / MINGW64 Release build completed all 63 Ninja steps; CTest passed `1/1` in 2.36 seconds; QML offscreen `--smoke-test` passed.
+- Artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087015287/artifacts/16664797787), ID `16664797787`.
+- OpenSpec tasks 1–6, 8 and 9 are checked. Task 7 (expanded regression coverage) and task 10 (real Windows/phone integration) remain open.
+
+### Scope and boundaries
+
+- Compare from the branch head at the beginning of this work interval, `140318cd2cb9ecf6ebac93c80b26a17332f4ea4a`, to implementation source `812fe8f49b5312d1e3ec2d84a9f3e35e7b0e5ba3` shows only the new OpenSpec change and `src/native-v2/**`; no `legacy/**` or `src/PhoneAudioTray/**` paths changed.
+- Protected branches `main`, `v1-stable` and `v2-rewrite` were not modified.
+- CI uses a fake `adb.exe`; no real Platform Tools installation, ADB daemon persistence, USB driver, Wi-Fi pairing, physical Android device, WASAPI, media session or latency acceptance is claimed.
+- The coordinator does not automatically pair/connect devices and does not start a forwarding session.
