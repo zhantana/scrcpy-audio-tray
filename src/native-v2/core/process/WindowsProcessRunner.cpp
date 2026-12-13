@@ -5,6 +5,7 @@
 #  include <windows.h>
 
 #  include <algorithm>
+#  include <functional>
 #  include <mutex>
 #  include <thread>
 #  include <vector>
@@ -101,10 +102,9 @@ QByteArray makeEnvironmentBlock(const QProcessEnvironment &environment) {
     QString joined = entries.join(QChar(u'\0'));
     joined += QChar(u'\0');
     joined += QChar(u'\0');
-    return joined.toUtf16().isEmpty()
-        ? QByteArray(2 * sizeof(wchar_t), '\0')
-        : QByteArray(reinterpret_cast<const char *>(joined.utf16()),
-                     joined.size() * static_cast<qsizetype>(sizeof(wchar_t)));
+    if (joined.isEmpty()) return QByteArray(2 * sizeof(wchar_t), '\0');
+    return QByteArray(reinterpret_cast<const char *>(joined.utf16()),
+                      joined.size() * static_cast<qsizetype>(sizeof(wchar_t)));
 }
 
 struct Capture {
@@ -157,8 +157,11 @@ AdbResult WindowsProcessRunner::run(
     }
     UniqueHandle stdoutRead(rawStdoutRead), stdoutWrite(rawStdoutWrite);
     UniqueHandle stderrRead(rawStderrRead), stderrWrite(rawStderrWrite);
-    SetHandleInformation(stdoutRead.get(), HANDLE_FLAG_INHERIT, 0);
-    SetHandleInformation(stderrRead.get(), HANDLE_FLAG_INHERIT, 0);
+    if (!SetHandleInformation(stdoutRead.get(), HANDLE_FLAG_INHERIT, 0)
+        || !SetHandleInformation(stderrRead.get(), HANDLE_FLAG_INHERIT, 0)) {
+        result.errorString = winError(GetLastError());
+        return result;
+    }
 
     UniqueHandle stdinHandle(CreateFileW(
         L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
@@ -221,7 +224,7 @@ AdbResult WindowsProcessRunner::run(
     const QString workingDirectory = command.workingDirectory;
     PROCESS_INFORMATION processInfo{};
     const DWORD flags = CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT
-        | CREATE_UNICODE_ENVIRONMENT;
+        | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW;
     const BOOL created = CreateProcessW(
         reinterpret_cast<LPCWSTR>(command.executablePath.utf16()),
         mutableCommandLine.data(), nullptr, nullptr, TRUE, flags,
@@ -278,18 +281,21 @@ AdbResult WindowsProcessRunner::run(
         if (wait == WAIT_OBJECT_0) break;
         if (wait == WAIT_FAILED) {
             result.errorString = winError(GetLastError());
-            TerminateJobObject(job.get(), 1);
+            if (!TerminateJobObject(job.get(), 1))
+                TerminateProcess(process.get(), 1);
             break;
         }
         if (cancellation && cancellation->load(std::memory_order_relaxed)) {
             result.cancelled = true;
-            TerminateJobObject(job.get(), 1);
+            if (!TerminateJobObject(job.get(), 1))
+                TerminateProcess(process.get(), 1);
             break;
         }
         if (GetTickCount64() - runStartedAt
             >= static_cast<ULONGLONG>(command.timeoutMs)) {
             result.timedOut = true;
-            TerminateJobObject(job.get(), 1);
+            if (!TerminateJobObject(job.get(), 1))
+                TerminateProcess(process.get(), 1);
             break;
         }
     }
