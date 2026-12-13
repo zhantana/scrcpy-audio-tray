@@ -30,6 +30,10 @@ private:
         return path;
     }
 
+    QString adbFixturePath() const {
+        return QCoreApplication::applicationDirPath() + QStringLiteral("/adb.exe");
+    }
+
 private slots:
 
     void sameModelDifferentSerialsAreDistinct() {
@@ -94,11 +98,13 @@ private slots:
     }
 
     void adbBinaryProbeValidatesVersionAndPath() {
-        const AdbBinaryInfo info = AdbClient::probe(helperPath());
+        const AdbBinaryInfo rejected = AdbClient::probe(helperPath());
+        QVERIFY(!rejected.validated);
+        const AdbBinaryInfo info = AdbClient::probe(adbFixturePath());
         QVERIFY2(info.validated, qPrintable(info.validationError));
         QCOMPARE(info.protocolVersion, QStringLiteral("1.0.41"));
         QCOMPARE(info.platformToolsVersion, QStringLiteral("35.0.2"));
-        QVERIFY(info.executablePath == helperPath());
+        QVERIFY(info.executablePath == adbFixturePath());
 
         const AdbClient client(info);
         QVERIFY(client.isReady());
