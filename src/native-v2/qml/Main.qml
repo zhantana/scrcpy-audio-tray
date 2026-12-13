@@ -189,6 +189,7 @@ ApplicationWindow {
                             Item { Layout.fillWidth: true }
                             Button {
                                 text: appController.discovering ? "Cancel" : "Refresh"
+                                enabled: !appController.wirelessOperationActive || appController.discovering
                                 onClicked: appController.discovering
                                     ? appController.cancelDiscovery()
                                     : appController.refreshDevices()
