@@ -36,3 +36,4 @@
 - Updated the Native v2 workflow to run CTest in verbose mode and retain the complete output in ci-evidence-native-v2/ctest.log (commit `10de9c6de34b3ac3dae50cbefccf0e366e093c27`).
 - Added the app target's missing core/device and core/process include directories in commit `4c2af9ee837943145099cfbe881af8bbe499b85c`; the later fake-adb staging and trusted-basename changes are included in the newer CI run.
 - The latest CI run for the corrected source is pending; no parser/client test-pass claim is made yet.
+- The verbose CTest workflow run [49085210810](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085210810) confirmed the test executable returned failure, but Qt Test emitted no per-case diagnostics. Updated the CTest command to pass Qt Test's -v1 switch so the next run identifies the exact failing slot (commit `edc840073f88b53260b6303634a0a4d18d0175bb`).
