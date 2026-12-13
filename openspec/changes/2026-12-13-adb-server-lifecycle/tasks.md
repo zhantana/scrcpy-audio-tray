@@ -29,3 +29,4 @@
 - Corrected the helper to clear the inherit flag on its standard handles before creating the detached persistent child, matching the Windows ADB server launcher behavior. Fix commits: `28cf30ed00554bdc1268d5c9836af0564340829b` and `4a74657eda706999bc390c15662bbee6bd8e3466`.
 - Latest validation run [49084256146](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084256146) is pending. Task 8 remains open until the corrected timeout and cancellation tests pass.
 - Reduced the fixture descendant lifetime to 10 seconds and set the native CTest suite timeout to 20 seconds so a future pipe-inheritance regression cannot stall CI for a full minute (commits `a678b927c245eac5948435fa2206c3075a45809c`, `2acf4ca5dd07ae197129f279dc75c267c8a8d4c1`).
+- The helper now fails immediately if any standard handle cannot be made non-inheritable, instead of silently proceeding with an invalid fixture (commit `e122abc1f793a53f8293ed9a8e59c2e53086296f`).
