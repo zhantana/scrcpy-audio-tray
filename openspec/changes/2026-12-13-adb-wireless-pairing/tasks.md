@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] 1. Record the explicit pairing/connect flow and secret-handling contract in OpenSpec.
+- [x] 1. Record the explicit pairing/connect flow and secret-handling contract in OpenSpec.
 - [ ] 2. Add typed async operation request/result/state and a worker-thread coordinator.
 - [ ] 3. Implement explicit pair operation using validated endpoint and ephemeral six-digit code; redact all result/log paths.
 - [ ] 4. Expose pairing form state and operation status through AppController; clear the QML secret field immediately on submit.
@@ -18,3 +18,10 @@
 - No automatic connection after pairing.
 - No connection to mDNS endpoints other than an explicit user selection from the current successful discovery snapshot.
 - No session start or stream forwarding.
+
+## Implementation progress (not yet validated)
+
+- Task 1 is complete: proposal, design and security limitations are documented.
+- Typed operation result/request structures, a worker-thread coordinator and AppController API declarations/dispatch have been added, but task 2 remains open until both CMake targets compile and lifecycle/cancellation tests pass.
+- Pairing/connect behavior, QML, automated tests and Windows CI remain incomplete.
+- No task is considered CI-verified at this checkpoint.
