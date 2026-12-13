@@ -110,8 +110,13 @@ jobs:
           pwd
           ls -l build-scrcpy-release/app/scrcpy.exe
           test -f build-scrcpy-release/app/scrcpy.exe
-          ldd build-scrcpy-release/app/scrcpy.exe || true
+          ldd build-scrcpy-release/app/scrcpy.exe > ci-evidence/scrcpy-ldd.txt 2>&1 || true
+          objdump -p build-scrcpy-release/app/scrcpy.exe | grep "DLL Name" > ci-evidence/scrcpy-imports.txt
           printf '%s\n' "$PATH" > ci-evidence/runtime-path.txt
+          printf '#include <stdio.h>\nint main(void) { puts("UCRT64 runtime OK"); return 0; }\n' > ci-evidence/hello.c
+          gcc ci-evidence/hello.c -o ucrt-hello.exe
+          ./ucrt-hello.exe > ci-evidence/hello-output.txt
+          ldd ucrt-hello.exe > ci-evidence/hello-ldd.txt 2>&1 || true
 
       - name: Run release executable smoke checks (native Windows process)
         shell: pwsh
