@@ -9,6 +9,7 @@ on:
       - "src/native-v2/**"
       - "ci/msys2/mingw64-qt-packages.lock"
       - "tools/ci/verify_msys2_lock.sh"
+      - "tools/ci/test_verify_msys2_lock.sh"
       - ".github/workflows/native-v2-mingw64.yml"
   pull_request:
     branches:
@@ -48,6 +49,7 @@ jobs:
         run: |
           mkdir -p ci-evidence-native-v2
           pacman -Q > ci-evidence-native-v2/packages.txt
+          bash tools/ci/test_verify_msys2_lock.sh
           bash tools/ci/verify_msys2_lock.sh ci/msys2/mingw64-qt-packages.lock > ci-evidence-native-v2/package-lock.txt
           g++ --version > ci-evidence-native-v2/toolchain.txt
           cmake --version >> ci-evidence-native-v2/toolchain.txt
