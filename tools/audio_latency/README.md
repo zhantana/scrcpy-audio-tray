@@ -58,7 +58,7 @@ scrcpy --audio-dup --no-video
 - 关闭录音设备的自动增益、降噪和回声消除（如果可以）；
 - 避免削波，确保两路声音都清晰可辨。
 
-建议每种配置至少重复录制 5 次，并保持音量、摆位和录音设备不变。
+建议每种配置至少重复录制 5 次，并保持音量、摆位和录音设备不变。每次录音分别运行分析器，生成不同的 JSON 结果文件。
 
 ## 4. 分析录音
 
@@ -71,7 +71,7 @@ python tools/audio_latency/analyze_recording.py --reference scrcpy-audio-probe.w
 - --min-delay-ms 20 / --max-delay-ms 1000：预期延迟范围；
 - --json、--csv：结果文件路径。
 
-输出包括 median、p95、p99、p95-p50 jitter、每段到达时间、相关峰分数和被拒绝的分段。若有效分段不足，程序会报错而不是输出不可靠的数字。
+输出包括 median、p95、p99、p95-p50 jitter、每段到达时间、相关峰分数和被拒绝的分段。若有效分段不足，程序会报错而不是输出不可靠的数字。\n\n将至少 5 次测量的结果合并，获得更有意义的尾部统计：\n\n~~~powershell\npython tools/audio_latency/aggregate_results.py --inputs run1.json run2.json run3.json run4.json run5.json\n~~~\n\n聚合器会检查所有结果是否使用同一个探测 WAV，并输出合并后的 CSV/JSON。
 
 ## 5. 测试元数据
 
