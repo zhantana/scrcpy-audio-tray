@@ -20,7 +20,7 @@ public:
 
     [[nodiscard]] bool isActive() const;
     bool pair(const QString &endpoint, const QString &pairingCode);
-    bool connect(const QString &endpoint);
+    bool connectService(const QString &endpoint);
 
 public slots:
     void cancel();
