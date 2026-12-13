@@ -28,6 +28,9 @@ qt_add_executable(phone-audio-tray-native
     core/device/AdbBinaryInfo.h
     core/device/AdbBinaryResolver.cpp
     core/device/AdbBinaryResolver.h
+    core/device/AdbDiscoverySnapshot.h
+    core/device/AdbDiscoveryCoordinator.cpp
+    core/device/AdbDiscoveryCoordinator.h
     core/device/AdbClient.cpp
     core/device/AdbClient.h
     core/process/AdbRunner.cpp
