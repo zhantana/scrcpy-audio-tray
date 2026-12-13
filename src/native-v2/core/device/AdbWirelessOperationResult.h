@@ -4,6 +4,9 @@
 #include <QMetaType>
 #include <QString>
 
+#include <atomic>
+#include <memory>
+
 #include <QtGlobal>
 
 enum class AdbWirelessOperationKind {
@@ -26,3 +29,11 @@ struct AdbWirelessOperationResult {
 };
 
 Q_DECLARE_METATYPE(AdbWirelessOperationResult)
+
+struct AdbWirelessOperationRequest {
+    quint64 generation = 0;
+    AdbWirelessOperationKind kind = AdbWirelessOperationKind::Pair;
+    QString endpoint;
+    QString pairingCode;
+    std::shared_ptr<std::atomic_bool> cancellation;
+};
