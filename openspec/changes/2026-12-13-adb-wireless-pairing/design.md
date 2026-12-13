@@ -40,3 +40,7 @@
 - Verify operation cancellation, duplicate-submit behavior, stale operation suppression and UI secret clearing.
 - Windows MINGW64 Release CI, CTest and QML offscreen smoke.
 - Manual Android wireless debugging pairing/connect remains a separate acceptance gate.
+
+## Residual secret exposure
+
+The pairing code must not be persisted, logged, added to diagnostics, or displayed after submission. However, this implementation invokes the Android Platform Tools CLI, so the code necessarily appears as a process argument while the adb pair process is running and may be observable to sufficiently privileged local process-inspection tools. QString/QProcess copies also mean the app cannot claim guaranteed secure-memory zeroization. The UI must clear its field promptly and the worker must release its request copy after completion, but this is best-effort lifetime reduction, not cryptographic erasure. This limitation must be documented in user-facing security notes before pairing ships.
