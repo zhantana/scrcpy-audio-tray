@@ -43,7 +43,8 @@ int main(int argc, char *argv[]) {
 #if defined(Q_OS_WIN)
         // Match the Windows ADB server launcher: do not let the detached
         // persistent child inherit this invocation's captured output pipes.
-        for (const DWORD stream : {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE}) {
+        const DWORD streams[] = {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE};
+        for (const DWORD stream : streams) {
             const HANDLE handle = GetStdHandle(stream);
             if (handle && handle != INVALID_HANDLE_VALUE)
                 SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0);
