@@ -1,0 +1,79 @@
+name: Qt 6 MINGW64 toolchain smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v2-native-architecture
+    paths:
+      - "experiments/qt6-mingw64-smoke/**"
+      - ".github/workflows/qt6-mingw64-smoke.yml"
+  pull_request:
+    branches:
+      - v2-native-architecture
+    paths:
+      - "experiments/qt6-mingw64-smoke/**"
+      - ".github/workflows/qt6-mingw64-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qt6-mingw64:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 MINGW64 with Qt 6
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-qt6-declarative
+            mingw-w64-x86_64-qt6-shadertools
+
+      - name: Capture toolchain versions
+        shell: msys2 {0}
+        run: |
+          mkdir -p ci-evidence-qt
+          g++ --version > ci-evidence-qt/toolchain.txt
+          cmake --version >> ci-evidence-qt/toolchain.txt
+          ninja --version >> ci-evidence-qt/toolchain.txt
+          pacman -Q > ci-evidence-qt/packages.txt
+          qmake6 -query QT_VERSION > ci-evidence-qt/qt-version.txt
+
+      - name: Configure Qt Quick CMake project
+        shell: msys2 {0}
+        run: |
+          cmake -S experiments/qt6-mingw64-smoke -B build-qt6-smoke -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Qt Quick smoke project
+        shell: msys2 {0}
+        run: |
+          cmake --build build-qt6-smoke --parallel
+
+      - name: Load QML offscreen
+        shell: msys2 {0}
+        run: |
+          export QT_QPA_PLATFORM=offscreen
+          export QT_QUICK_BACKEND=software
+          export QT_PLUGIN_PATH=/mingw64/share/qt6/plugins
+          export QT_QPA_PLATFORM_PLUGIN_PATH=/mingw64/share/qt6/plugins/platforms
+          export QML_IMPORT_PATH=/mingw64/share/qt6/qml
+          ./build-qt6-smoke/qt6-mingw64-smoke.exe --smoke-test
+
+      - name: Upload toolchain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt6-mingw64-toolchain-evidence
+          path: ci-evidence-qt/
+          if-no-files-found: warn
+          retention-days: 30
