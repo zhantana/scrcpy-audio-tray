@@ -10,7 +10,8 @@ MINGW64 is the upstream-documented alternative and uses the MSVCRT runtime. This
 
 - Runner: Windows x64.
 - MSYS2 environment: MINGW64.
-- Install official package family: `mingw-w64-x86_64-gcc`, `meson`, `ninja`, `pkg-config`, `sdl3`, `ffmpeg`, `libusb`.
+- Install official package family: `mingw-w64-x86_64-gcc`, `meson`, `ninja`, `pkg-config`, `sdl3`, `ffmpeg`.
+- The current MINGW64 sync database did not resolve `mingw-w64-x86_64-libusb` even though the official package page lists it. The workflow therefore downloads the official `libusb 1.0.30-1` package archive and verifies SHA-256 `124edc26b009678a4c5e759481a364abf63ed7f2f49a53092e8bd0a47c0c0740` before `pacman -U` installation.
 - Build debug and release configurations with D3D11VA enabled and the pinned prebuilt server.
 - Run all upstream debug tests.
 - Run `scrcpy.exe --version` and `scrcpy.exe --help` from native PowerShell with MINGW64 bin directory on PATH.
