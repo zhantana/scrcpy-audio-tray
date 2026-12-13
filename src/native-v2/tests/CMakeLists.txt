@@ -11,6 +11,12 @@ add_executable(native-v2-tests
     AdbRunnerTest.cpp
     ../core/device/DeviceIdentity.cpp
     ../core/device/DeviceIdentity.h
+    ../core/device/AdbDeviceRecord.h
+    ../core/device/AdbDeviceParser.cpp
+    ../core/device/AdbDeviceParser.h
+    ../core/device/AdbBinaryInfo.h
+    ../core/device/AdbClient.cpp
+    ../core/device/AdbClient.h
     ../core/process/AdbRunner.cpp
     ../core/process/AdbRunner.h
     ../core/process/AdbCommand.h
@@ -28,6 +34,7 @@ target_include_directories(native-v2-tests
 target_link_libraries(native-v2-tests
     PRIVATE
         Qt6::Core
+        Qt6::Network
         Qt6::Test
 )
 
