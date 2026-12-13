@@ -42,3 +42,10 @@ The next CI revision must run the test executable directly with Qt Test verbose 
 - Workflow [49089676059](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089676059) confirms the test executable exists and links against Qt6Core, Qt6Test, Qt6Network and MinGW runtime DLLs; `ldd` reported no unresolved dependencies.
 - The executable still exits with status 1 after about five seconds and writes a zero-byte test log. Artifact: [16665104388](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089676059/artifacts/16665104388).
 - Next isolate startup vs QtTest execution with an instrumented explicit test `main()` that writes flushed stderr markers before application construction, before `QTest::qExec`, and after it returns. This replaces the macro only to expose the failing boundary; it does not change production behavior.
+
+## QtTest entry instrumentation
+
+- Workflow [49089917688](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089917688) confirms the executable reaches custom `main()`, constructs `QCoreApplication`, enters `QTest::qExec`, then returns `1`.
+- The explicit main markers are visible, but QtTest itself emits no case output.
+- Next add per-test `init()/cleanup()` stderr markers around each Qt test function to identify whether a test begins, completes or fails silently. Keep this instrumentation temporary until the failing case is fixed and verified.
+- Artifact: [16665519485](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089917688/artifacts/16665519485).
