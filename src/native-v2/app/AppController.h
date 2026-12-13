@@ -1,11 +1,12 @@
 #pragma once
 
+#include "AdbDiscoverySnapshot.h"
+
 #include <QObject>
 #include <QString>
 #include <QVariantList>
 
 class AdbDiscoveryCoordinator;
-struct AdbDiscoverySnapshot;
 
 class AppController final : public QObject {
     Q_OBJECT
