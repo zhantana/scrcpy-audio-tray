@@ -1,13 +1,24 @@
 # Tasks
 
-- [ ] 1. Define AdbBinaryInfo and trusted ADB executable validation/version parsing.
-- [ ] 2. Implement AdbClient command construction using structured QStringList arguments.
-- [ ] 3. Ensure the trusted adb.exe adapter selects PreservePersistentChildren and generic commands retain TerminateTree.
-- [ ] 4. Implement pure parser for adb devices -l records and diagnostics.
-- [ ] 5. Implement pure parser for adb mdns services preserving service instance and endpoint.
-- [ ] 6. Implement strict host:port, pairing-code and serial validators.
-- [ ] 7. Add fixture-based tests for parser, validators and command argument boundaries.
-- [ ] 8. Integrate device discovery snapshot with DeviceIdentity without model-name merging.
+- [x] 1. Define AdbBinaryInfo and trusted ADB executable validation/version parsing.
+- [x] 2. Implement AdbClient command construction using structured QStringList arguments.
+- [x] 3. Ensure the trusted adb.exe adapter selects PreservePersistentChildren and generic commands retain TerminateTree.
+- [x] 4. Implement pure parser for adb devices -l records and diagnostics.
+- [x] 5. Implement pure parser for adb mdns services preserving service instance and endpoint.
+- [x] 6. Implement strict host:port, pairing-code and serial validators.
+- [x] 7. Add fixture-based tests for parser, validators and command argument boundaries.
+- [x] 8. Integrate device discovery snapshot with DeviceIdentity without model-name merging.
 - [ ] 9. Run Windows CI and record exact source SHA, job logs, CTest output and artifact.
 - [ ] 10. Add manual real-platform-tools integration checklist for ADB server persistence and pipe EOF; do not mark complete until run on Windows.
-- [ ] 11. Keep UI disconnected state truthful until the asynchronous coordinator is implemented and verified.
+- [x] 11. Keep UI disconnected state truthful until the asynchronous coordinator is implemented and verified.
+
+## Implementation checkpoint (2026-12-13)
+
+- Added AdbBinaryInfo and a probe that requires an absolute existing executable, runs --version through the structured runner, and parses both the ADB protocol version and platform-tools version.
+- Added AdbClient wrappers for --version, devices -l, mdns services, start-server, connect, pair, disconnect and explicit-serial get-state. All trusted ADB invocations select PreservePersistentChildren; generic AdbCommand defaults remain TerminateTree.
+- Added pure devices -l and mDNS parsers. Records retain exact serial/service identity, transport ID, endpoint, state, metadata and source. Model remains display metadata only.
+- Added endpoint validation for IPv4, DNS hostnames and bracketed IPv6, port range 1–65535, exact six-digit ASCII pairing codes, and bounded serial validation.
+- Added fake ADB helper fixtures and Qt tests for binary version probing, same-model distinct devices, mDNS identity, structured arguments and invalid input rejection.
+- New code is pushed through commit `a04cbab3e07af46642daf28ebab6ee13b719e460`. Windows CI is pending; task 9 remains open until the current source commit builds and all tests pass.
+- The AppController and QML still report no device connected; discovery is not yet asynchronous or wired into the UI. This is intentional until the coordinator/lifecycle boundary is implemented.
+- Task 10 remains open for a manual integration test against the exact pinned Windows platform-tools binary, including ADB server persistence and output-pipe EOF.
