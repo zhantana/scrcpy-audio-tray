@@ -195,17 +195,20 @@ AdbResult WindowsProcessRunner::run(
         return result;
     }
 
-    UniqueHandle job(CreateJobObjectW(nullptr, nullptr));
-    if (!job) {
-        result.errorString = winError(GetLastError());
-        return result;
-    }
-    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
-    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-    if (!SetInformationJobObject(job.get(), JobObjectExtendedLimitInformation,
-                                 &limits, sizeof(limits))) {
-        result.errorString = winError(GetLastError());
-        return result;
+    UniqueHandle job;
+    if (command.processTreePolicy == ProcessTreePolicy::TerminateTree) {
+        job.reset(CreateJobObjectW(nullptr, nullptr));
+        if (!job) {
+            result.errorString = winError(GetLastError());
+            return result;
+        }
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!SetInformationJobObject(job.get(), JobObjectExtendedLimitInformation,
+                                     &limits, sizeof(limits))) {
+            result.errorString = winError(GetLastError());
+            return result;
+        }
     }
 
     QString commandLine = buildCommandLine(command);
@@ -249,16 +252,20 @@ AdbResult WindowsProcessRunner::run(
         return result;
     }
 
-    if (!AssignProcessToJobObject(job.get(), process.get())) {
-        const DWORD error = GetLastError();
-        TerminateProcess(process.get(), 1);
-        WaitForSingleObject(process.get(), INFINITE);
-        result.errorString = QStringLiteral("Unable to contain process in Job Object: ")
-            + winError(error);
-        result.elapsedMs = static_cast<qint64>(GetTickCount64() - startedAt);
-        return result;
+    if (job) {
+        if (!AssignProcessToJobObject(job.get(), process.get())) {
+            const DWORD error = GetLastError();
+            TerminateProcess(process.get(), 1);
+            WaitForSingleObject(process.get(), INFINITE);
+            result.errorString = QStringLiteral("Unable to contain process in Job Object: ")
+                + winError(error);
+            result.elapsedMs = static_cast<qint64>(GetTickCount64() - startedAt);
+            return result;
+        }
+        result.processTreeContained = true;
+    } else {
+        result.persistentChildrenMayOutlive = true;
     }
-    result.processTreeContained = true;
 
     stdoutWrite.reset();
     stderrWrite.reset();
@@ -266,7 +273,8 @@ AdbResult WindowsProcessRunner::run(
 
     if (ResumeThread(thread.get()) == static_cast<DWORD>(-1)) {
         const DWORD error = GetLastError();
-        TerminateJobObject(job.get(), 1);
+        if (job) TerminateJobObject(job.get(), 1);
+        else TerminateProcess(process.get(), 1);
         WaitForSingleObject(process.get(), INFINITE);
         result.errorString = QStringLiteral("Unable to resume contained process: ")
             + winError(error);
@@ -291,21 +299,33 @@ AdbResult WindowsProcessRunner::run(
         if (wait == WAIT_OBJECT_0) break;
         if (wait == WAIT_FAILED) {
             result.errorString = winError(GetLastError());
-            if (!TerminateJobObject(job.get(), 1))
+            if (job) {
+                if (!TerminateJobObject(job.get(), 1))
+                    TerminateProcess(process.get(), 1);
+            } else {
                 TerminateProcess(process.get(), 1);
+            }
             break;
         }
         if (cancellation && cancellation->load(std::memory_order_relaxed)) {
             result.cancelled = true;
-            if (!TerminateJobObject(job.get(), 1))
+            if (job) {
+                if (!TerminateJobObject(job.get(), 1))
+                    TerminateProcess(process.get(), 1);
+            } else {
                 TerminateProcess(process.get(), 1);
+            }
             break;
         }
         if (GetTickCount64() - runStartedAt
             >= static_cast<ULONGLONG>(command.timeoutMs)) {
             result.timedOut = true;
-            if (!TerminateJobObject(job.get(), 1))
+            if (job) {
+                if (!TerminateJobObject(job.get(), 1))
+                    TerminateProcess(process.get(), 1);
+            } else {
                 TerminateProcess(process.get(), 1);
+            }
             break;
         }
     }
@@ -316,8 +336,8 @@ AdbResult WindowsProcessRunner::run(
         result.exitCode = static_cast<int>(exitCode);
     result.exitStatus = QProcess::NormalExit;
 
-    // Closing the kill-on-close job also terminates descendants that inherited
-    // the standard handles, allowing both pipe readers to reach EOF.
+    // In TerminateTree mode, closing the kill-on-close job also terminates
+    // descendants. PreservePersistentChildren intentionally leaves them alone.
     job.reset();
     stdoutReader.join();
     stderrReader.join();
