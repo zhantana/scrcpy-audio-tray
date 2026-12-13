@@ -45,15 +45,15 @@ public:
         if (cancelled()) {
             result.state = AdbWirelessOperationState::Cancelled;
             result.message = QStringLiteral("Wireless operation cancelled");
+            clearPairingCode();
             finish();
             return result;
         }
         if (!resolution.found()) {
             result.state = AdbWirelessOperationState::Failed;
             result.message = QStringLiteral("ADB executable is unavailable");
+            clearPairingCode();
             finish();
-            request.pairingCode.fill(QChar(u'\0'));
-            request.pairingCode.clear();
             return result;
         }
 
@@ -62,8 +62,7 @@ public:
         if (request.kind == AdbWirelessOperationKind::Pair) {
             commandResult = client.pair(
                 request.endpoint, request.pairingCode, request.cancellation.get());
-            request.pairingCode.fill(QChar(u'\0'));
-            request.pairingCode.clear();
+            clearPairingCode();
         } else {
             commandResult = client.connect(request.endpoint, request.cancellation.get());
         }
