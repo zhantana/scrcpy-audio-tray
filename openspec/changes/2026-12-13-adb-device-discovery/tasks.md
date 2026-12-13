@@ -29,3 +29,10 @@
 - Added core/device and core/process to the native application target's private include directories (commit `4c2af9ee837943145099cfbe881af8bbe499b85c`). The parser/client test target already had these include directories.
 - The corrected source is awaiting the next Windows CI run; no test-pass claim is made from the failed run.
 - Restricted PreservePersistentChildren to AdbClient instances created from an absolute existing adb executable path. The initial --version probe uses TerminateTree, so an unvalidated candidate cannot leave persistent descendants. Tests stage the helper under the adb.exe basename and verify a non-ADB helper path is rejected.
+
+## First parser/client CI failure and diagnostic improvement (2026-12-13)
+
+- Run [49084969434](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084969434) compiled the new ADB client/parser application target but CTest failed in 2.13 seconds. The default CTest output did not expose the failing Qt test function.
+- Updated the Native v2 workflow to run CTest in verbose mode and retain the complete output in ci-evidence-native-v2/ctest.log (commit `10de9c6de34b3ac3dae50cbefccf0e366e093c27`).
+- Added the app target's missing core/device and core/process include directories in commit `4c2af9ee837943145099cfbe881af8bbe499b85c`; the later fake-adb staging and trusted-basename changes are included in the newer CI run.
+- The latest CI run for the corrected source is pending; no parser/client test-pass claim is made yet.
