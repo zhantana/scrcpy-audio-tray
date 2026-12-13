@@ -22,3 +22,9 @@
 - New code is pushed through commit `a04cbab3e07af46642daf28ebab6ee13b719e460`. Windows CI is pending; task 9 remains open until the current source commit builds and all tests pass.
 - The AppController and QML still report no device connected; discovery is not yet asynchronous or wired into the UI. This is intentional until the coordinator/lifecycle boundary is implemented.
 - Task 10 remains open for a manual integration test against the exact pinned Windows platform-tools binary, including ADB server persistence and output-pipe EOF.
+
+## First Windows CI build failure and correction (2026-12-13)
+
+- CI run [49084801112](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084801112) configured successfully but failed compiling the application target: AdbClient.h includes AdbRunner.h from the sibling core/process directory, which was not on the app target's include path.
+- Added core/device and core/process to the native application target's private include directories (commit `4c2af9ee837943145099cfbe881af8bbe499b85c`). The parser/client test target already had these include directories.
+- The corrected source is awaiting the next Windows CI run; no test-pass claim is made from the failed run.
