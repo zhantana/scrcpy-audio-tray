@@ -29,3 +29,10 @@ The next CI revision must run the test executable directly with Qt Test verbose 
 - The direct verbose test command initially used the wrong executable path (`build-native-v2/tests/native-v2-tests.exe`). CTest's own verbose output identifies the actual target path as `build-native-v2/native-v2-tests.exe`.
 - This diagnostic run therefore failed before launching the test process; it provides no evidence about the underlying test failure.
 - Correct the direct command path and rerun before interpreting test results.
+
+## Direct Qt test process result
+
+- Workflow [49089434035](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089434035) successfully configured and built the test executable.
+- The corrected direct invocation path `./build-native-v2/native-v2-tests.exe -v2` exists (the build linked it), but the process exited with code 1 after approximately 5.2 seconds and emitted zero bytes to stdout/stderr. CTest was not reached because the direct command failed under `pipefail`.
+- Artifact: [16665608319](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089434035/artifacts/16665608319), whose `qt-test-direct.log` is empty.
+- Next diagnostic must print binary existence/metadata, inspect runtime DLL resolution, and explicitly echo the direct process exit status while retaining output. Do not infer an assertion failure from this silent exit.
