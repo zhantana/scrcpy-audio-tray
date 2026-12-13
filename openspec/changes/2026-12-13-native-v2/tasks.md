@@ -7,7 +7,7 @@
 - [ ] 0.4 Establish repeatable audio/video latency, jitter, FPS, dropped-frame, CPU/GPU, memory and reconnect baselines.
 - [ ] 0.5 Create a physical-device test matrix: Android versions, chipsets, USB transports, Wi-Fi, screen resolutions and audio outputs.
 - [ ] 0.6 Verify scrcpy source/server version, licensing, build dependencies and protocol behavior.
-- [ ] 0.7 Resolve the project-rule conflict between “official scrcpy binaries only / do not modify source” and the proposed controlled upstream host-component reuse; no upstream source work before an explicit OpenSpec amendment.
+- [x] 0.7 Resolve the project-rule conflict: user authorized scrcpy source modification; project rules now permit a controlled, pinned, licensed and testable fork. Implementation gates remain in `2026-12-13-controlled-scrcpy-fork/tasks.md`.
 - [ ] 0.8 Map every authoritative and archived OpenSpec scenario to a concrete automated/manual acceptance test, including evidence owner and environment.
 - [ ] 0.9 Resolve initial session concurrency, audio routing, startup behavior, PIN migration consent, embedding policy and Windows target matrix.
 - [ ] 0.10 Validate device identity, ADB process safety, secret storage, keep-awake restoration and owned-process lifecycle against the follow-up audit.
