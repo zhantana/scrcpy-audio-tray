@@ -68,6 +68,16 @@ private:
 
 private slots:
 
+    void init() {
+        std::fprintf(stderr, "[test-case] begin %s\\n", QTest::currentTestFunction());
+        std::fflush(stderr);
+    }
+
+    void cleanup() {
+        std::fprintf(stderr, "[test-case] end %s\\n", QTest::currentTestFunction());
+        std::fflush(stderr);
+    }
+
     void appControllerExposesAdvertisedMdnsServicesSeparately() {
         AppController controller;
         AdbDiscoverySnapshot snapshot;
