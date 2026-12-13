@@ -73,6 +73,22 @@ jobs:
           "sha256=$actual" | Out-File -FilePath ci-evidence/server-artifact.txt -Encoding ascii
           Copy-Item "scrcpy-server-v5.1" "third_party/scrcpy/scrcpy-server-v5.1"
 
+      - name: Download and verify pinned MINGW64 libusb package
+        shell: pwsh
+        run: |
+          $url = "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libusb-1.0.30-1-any.pkg.tar.zst"
+          Invoke-WebRequest -Uri $url -OutFile "mingw64-libusb.pkg.tar.zst"
+          $actual = (Get-FileHash "mingw64-libusb.pkg.tar.zst" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = "124edc26b009678a4c5e759481a364abf63ed7f2f49a53092e8bd0a47c0c0740"
+          if ($actual -ne $expected) { throw "libusb package SHA-256 mismatch: $actual" }
+
+      - name: Install pinned MINGW64 libusb package
+        shell: msys2 {0}
+        run: |
+          pacman -U --noconfirm --needed mingw64-libusb.pkg.tar.zst
+          pacman -Q mingw-w64-x86_64-libusb > ci-evidence/libusb-package.txt
+          pkg-config --modversion libusb-1.0 > ci-evidence/libusb-version.txt
+
       - name: Configure upstream debug build (includes assertions and tests)
         shell: msys2 {0}
         run: |
