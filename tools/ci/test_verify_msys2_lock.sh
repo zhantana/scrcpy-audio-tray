@@ -13,6 +13,7 @@ set -euo pipefail
 [[ "$1" == "-Q" && $# == 2 ]] || exit 2
 case "$2" in
   pkg-ok) printf 'pkg-ok 1.2-3\n' ;;
+  pkg-crlf) printf 'pkg-crlf 2.3-4\r\n' ;;
   pkg-bad) printf 'pkg-bad 1.2-3\n' ;;
   *) exit 1 ;;
 esac
@@ -28,6 +29,11 @@ printf '# comment\r\n\r\npkg-ok 1.2-3\r\n' > "$tmp/crlf.lock"
 "$checker" "$tmp/crlf.lock" > "$tmp/crlf.out"
 grep -q '^OK: pkg-ok 1.2-3$' "$tmp/crlf.out"
 grep -q '^MSYS2 critical package lock verified\.$' "$tmp/crlf.out"
+
+printf 'pkg-crlf 2.3-4\n' > "$tmp/crlf-command.lock"
+"$checker" "$tmp/crlf-command.lock" > "$tmp/crlf-command.out"
+grep -q '^OK: pkg-crlf 2.3-4$' "$tmp/crlf-command.out"
+grep -q '^MSYS2 critical package lock verified\.$' "$tmp/crlf-command.out"
 
 printf 'pkg-bad 1.2-4\n' > "$tmp/mismatch.lock"
 if "$checker" "$tmp/mismatch.lock" > "$tmp/mismatch.out" 2>&1; then
@@ -51,4 +57,4 @@ if grep -q '^MSYS2 critical package lock verified\.$' "$tmp/missing.out"; then
     exit 1
 fi
 
-echo "MSYS2 package lock parser tests passed (LF, CRLF, match, mismatch, missing, comments, blank lines)."
+echo "MSYS2 package lock parser tests passed (LF/CRLF lock and command output, match, mismatch, missing, comments, blank lines)."
