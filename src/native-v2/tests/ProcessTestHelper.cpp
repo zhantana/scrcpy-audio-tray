@@ -1,3 +1,8 @@
+#if defined(_WIN32)
+#  define NOMINMAX
+#  include <windows.h>
+#endif
+
 #include <QCoreApplication>
 #include <QByteArray>
 #include <QTextStream>
@@ -35,6 +40,15 @@ int main(int argc, char *argv[]) {
 
 
     if (args.size() >= 2 && args.at(1) == QStringLiteral("--spawn-child")) {
+#if defined(Q_OS_WIN)
+        // Match the Windows ADB server launcher: do not let the detached
+        // persistent child inherit this invocation's captured output pipes.
+        for (const DWORD stream : {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE}) {
+            const HANDLE handle = GetStdHandle(stream);
+            if (handle && handle != INVALID_HANDLE_VALUE)
+                SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0);
+        }
+#endif
         qint64 childPid = 0;
         const bool started = QProcess::startDetached(
             QCoreApplication::applicationFilePath(),
