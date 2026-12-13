@@ -46,3 +46,9 @@
 - Evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085365909/artifacts/16664071457).
 - The follow-up CTest -v1 diagnostic option is being validated in run 49085456629; it changes test reporting only.
 - Task 10 remains open for real platform-tools integration on a Windows host. CI uses a fake adb.exe fixture, not the actual ADB daemon.
+
+## Test-fixture corrections before successful run
+
+- The earlier CTest failures were in the new ADB client assertions, not the application build. The test fixture needed to be staged as adb.exe because AdbClient intentionally rejects arbitrary executable names; several tests still referenced the generic helper path. The Windows QTextStream fixture also emits CRLF, while assertions expected LF.
+- Corrected all ADB client tests to use the staged adb.exe fixture, retained one explicit negative test for the generic helper path, and normalized CRLF before comparing command output (commit `dccc8922245434590ec574aac9fd0d2f9dee0b4c`).
+- Run 49085365909 then passed the full test executable.
