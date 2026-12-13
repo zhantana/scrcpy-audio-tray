@@ -38,6 +38,11 @@ private:
         return path;
     }
 
+    QByteArray normalizeNewlines(QByteArray output) const {
+        output.replace("\\r\\n", "\\n");
+        return output;
+    }
+
 private slots:
 
     void sameModelDifferentSerialsAreDistinct() {
