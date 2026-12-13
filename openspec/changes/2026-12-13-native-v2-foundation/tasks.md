@@ -7,7 +7,7 @@
 - [ ] 5. Implement and validate Windows Job Object ownership and process-tree teardown, including containment failure handling.
 - [x] 6. Add process helper and AdbRunner regression tests; the consolidated Qt Test executable passed in Windows CI run 49082910592.
 - [x] 7. Add MINGW64 CI build/test/QML smoke workflow with package-lock enforcement.
-- [ ] 8. Verify legacy v1/v2 files remain unchanged against the baseline audit.
+- [x] 8. Verify this work interval did not modify protected legacy v1/C# v2 paths; compare evidence is recorded in the Windows Job Object launch change.
 - [x] 9. Record CI evidence and update this task list after process-runner tests pass (run 49082910592).
 
 
