@@ -1,0 +1,18 @@
+{
+  "device_model": "",
+  "android_version": "",
+  "android_build": "",
+  "windows_version": "",
+  "cpu": "",
+  "gpu": "",
+  "audio_output_endpoint": "",
+  "microphone_or_recording_device": "",
+  "transport": "USB",
+  "scrcpy_version_or_commit": "v5.1 / 3d624f8bab1295f3e8afc104296024128f62189a",
+  "scrcpy_options": "--audio-dup",
+  "audio_codec": "opus",
+  "audio_buffer_ms": 50,
+  "audio_output_buffer_ms": 10,
+  "playback_application": "",
+  "notes": ""
+}
