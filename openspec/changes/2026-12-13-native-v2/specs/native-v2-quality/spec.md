@@ -50,10 +50,12 @@ Every ADB operation MUST target an explicit device identity. Model name alone MU
 - THEN both devices MUST remain independently selectable
 - AND mDNS/USB duplicate merging MUST require stronger identity evidence.
 
-### Scenario: Concurrent sessions
-- WHEN multiple devices stream simultaneously
-- THEN each session MUST have independent lifecycle, cancellation, diagnostics and cleanup
-- AND audio output routing/mixing behavior MUST follow explicit user configuration.
+### Scenario: Session concurrency follows the approved product contract
+- GIVEN the authoritative product specification currently excludes multi-device audio mixing and does not yet approve simultaneous forwarding sessions
+- WHEN the first native v2 release is implemented
+- THEN it MUST preserve the approved single-active-session behavior unless a separate OpenSpec decision explicitly expands concurrency
+- AND its internal session boundary MUST isolate device identity, cancellation, diagnostics and cleanup so future concurrency does not require rewriting the device/session core
+- AND it MUST NOT mix audio from multiple devices or imply that simultaneous sessions are supported before that capability is specified and tested.
 
 ## Requirement: Secret and user-data protection
 
