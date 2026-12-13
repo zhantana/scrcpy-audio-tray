@@ -683,7 +683,7 @@ private slots:
                                   QStringLiteral("配对成功"), 10000);
         QVERIFY(!controller.wirelessOperationMessage().contains(QStringLiteral("731942")));
         QTRY_COMPARE_WITH_TIMEOUT(controller.discoveryState(),
-                                  QStringLiteral("Ready"), 10000);
+                                  QStringLiteral("就绪"), 10000);
     }
 
     void appControllerConnectsOnlyCurrentAdvertisedConnectService() {
