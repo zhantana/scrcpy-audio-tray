@@ -36,3 +36,9 @@ The next CI revision must run the test executable directly with Qt Test verbose 
 - The corrected direct invocation path `./build-native-v2/native-v2-tests.exe -v2` exists (the build linked it), but the process exited with code 1 after approximately 5.2 seconds and emitted zero bytes to stdout/stderr. CTest was not reached because the direct command failed under `pipefail`.
 - Artifact: [16665608319](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089434035/artifacts/16665608319), whose `qt-test-direct.log` is empty.
 - Next diagnostic must print binary existence/metadata, inspect runtime DLL resolution, and explicitly echo the direct process exit status while retaining output. Do not infer an assertion failure from this silent exit.
+
+## Runtime dependencies and next isolation step
+
+- Workflow [49089676059](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089676059) confirms the test executable exists and links against Qt6Core, Qt6Test, Qt6Network and MinGW runtime DLLs; `ldd` reported no unresolved dependencies.
+- The executable still exits with status 1 after about five seconds and writes a zero-byte test log. Artifact: [16665104388](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49089676059/artifacts/16665104388).
+- Next isolate startup vs QtTest execution with an instrumented explicit test `main()` that writes flushed stderr markers before application construction, before `QTest::qExec`, and after it returns. This replaces the macro only to expose the failing boundary; it does not change production behavior.
