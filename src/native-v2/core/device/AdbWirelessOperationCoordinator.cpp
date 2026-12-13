@@ -4,6 +4,7 @@
 #include "AdbClient.h"
 
 #include <QMetaObject>
+#include <utility>
 
 class AdbWirelessOperationWorker final : public QObject {
     Q_OBJECT
@@ -12,12 +13,16 @@ public:
     using QObject::QObject;
 
     AdbWirelessOperationResult execute(
-        AdbWirelessOperationCoordinator::Request request,
+        AdbWirelessOperationRequest request,
         const QString &configuredPath) const {
         AdbWirelessOperationResult result;
         result.generation = request.generation;
         result.kind = request.kind;
 
+        const auto clearPairingCode = [&request] {
+            request.pairingCode.fill(QChar(0));
+            request.pairingCode.clear();
+        };
         const auto finish = [&result] {
             result.completedAt = QDateTime::currentDateTimeUtc();
         };
@@ -29,6 +34,7 @@ public:
         if (cancelled()) {
             result.state = AdbWirelessOperationState::Cancelled;
             result.message = QStringLiteral("Wireless operation cancelled");
+            clearPairingCode();
             finish();
             return result;
         }
@@ -111,7 +117,7 @@ bool AdbWirelessOperationCoordinator::isActive() const {
 
 bool AdbWirelessOperationCoordinator::pair(
     const QString &endpoint, const QString &pairingCode) {
-    Request request;
+    AdbWirelessOperationRequest request;
     request.kind = AdbWirelessOperationKind::Pair;
     request.endpoint = endpoint;
     request.pairingCode = pairingCode;
@@ -125,7 +131,7 @@ bool AdbWirelessOperationCoordinator::connect(const QString &endpoint) {
     return submit(std::move(request));
 }
 
-bool AdbWirelessOperationCoordinator::submit(Request request) {
+bool AdbWirelessOperationCoordinator::submit(AdbWirelessOperationRequest request) {
     if (m_active) {
         request.pairingCode.fill(QChar(u'\0'));
         request.pairingCode.clear();
