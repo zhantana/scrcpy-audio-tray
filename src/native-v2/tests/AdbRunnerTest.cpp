@@ -146,6 +146,11 @@ private slots:
         QCOMPARE(parsed.services.first().serviceType,
                  QStringLiteral("_adb-tls-connect._tcp."));
         QCOMPARE(parsed.services.first().endpoint, QStringLiteral("192.0.2.50:37099"));
+        QCOMPARE(parsed.services.first().identity.mdnsServiceInstance,
+                 parsed.services.first().serviceInstance);
+        QCOMPARE(parsed.services.first().identity.endpoint,
+                 parsed.services.first().endpoint);
+        QVERIFY(parsed.services.first().identity.transportKind == TransportKind::Mdns);
     }
 
     void adbPairConnectAndDeviceCommandsUseStructuredArguments() {
