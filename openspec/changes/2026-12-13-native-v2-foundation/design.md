@@ -18,8 +18,8 @@ src/native-v2/
       AdbResult.h
       AdbRunner.h
       AdbRunner.cpp
-      WindowsJob.h
-      WindowsJob.cpp
+      WindowsProcessRunner.h
+      WindowsProcessRunner.cpp
   qml/
     Main.qml
   tests/
