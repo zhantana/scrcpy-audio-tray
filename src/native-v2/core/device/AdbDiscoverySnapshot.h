@@ -4,6 +4,7 @@
 #include "AdbDeviceRecord.h"
 
 #include <QDateTime>
+#include <QMetaType>
 #include <QStringList>
 
 #include <QtGlobal>
