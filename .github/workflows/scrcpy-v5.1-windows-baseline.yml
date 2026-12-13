@@ -104,11 +104,20 @@ jobs:
           cp build-scrcpy-release/meson-logs/meson-log.txt ci-evidence/meson-release-log.txt
           cp build-scrcpy-release/meson-info/intro-buildoptions.json ci-evidence/meson-release-buildoptions.json
 
+      - name: Diagnose release executable and runtime dependencies
+        shell: msys2 {0}
+        run: |
+          pwd
+          ls -l build-scrcpy-release/app/scrcpy.exe
+          test -f build-scrcpy-release/app/scrcpy.exe
+          ldd build-scrcpy-release/app/scrcpy.exe || true
+          printf '%s\n' "$PATH" > ci-evidence/runtime-path.txt
+
       - name: Run release executable smoke checks
         shell: msys2 {0}
         run: |
-          build-scrcpy-release/app/scrcpy.exe --version > ci-evidence/scrcpy-version.txt
-          build-scrcpy-release/app/scrcpy.exe --help > ci-evidence/scrcpy-help.txt
+          ./build-scrcpy-release/app/scrcpy.exe --version > ci-evidence/scrcpy-version.txt
+          ./build-scrcpy-release/app/scrcpy.exe --help > ci-evidence/scrcpy-help.txt
 
       - name: Upload baseline build evidence
         if: always()
