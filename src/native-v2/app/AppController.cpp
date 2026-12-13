@@ -7,6 +7,10 @@
 
 #include <QVariantMap>
 
+AppController::AppController(QObject *parent)
+    : AppController(QString{}, parent) {
+}
+
 AppController::AppController(const QString &adbPath, QObject *parent)
     : QObject(parent),
       m_discovery(new AdbDiscoveryCoordinator(adbPath, this)),
