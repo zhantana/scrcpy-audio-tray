@@ -27,7 +27,7 @@ The configure error was:
 third_party/scrcpy/server/meson.build:19:4: ERROR: File ../scrcpy-server-v5.1 does not exist.
 ```
 
-The workflow has been corrected to pass `-Dprebuilt_server=../scrcpy-server-v5.1`. After upstream prepends its own `../`, the final path resolves from `third_party/scrcpy/server` to the superproject root.
+A second attempt passed `-Dprebuilt_server=../scrcpy-server-v5.1`, but the resulting `../../scrcpy-server-v5.1` was still resolved relative to the submodule source directory and pointed at `third_party/`, not the superproject root. That attempt failed for the same reason.\n\nThe current correction stages the already hash-verified artifact into the submodule root as an untracked build input, then passes `-Dprebuilt_server=scrcpy-server-v5.1`. Upstream's `../` prefix now resolves to the staged file at the submodule root. This is the third path strategy and still requires a successful CI run.
 
 Meson also reported unavailable POSIX functions such as `nrand48`, `jrand48` and `reallocarray` during feature detection. These were reported as `NO` checks and were not the fatal error in either run.
 
