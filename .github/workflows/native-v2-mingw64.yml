@@ -69,7 +69,8 @@ jobs:
       - name: Run native v2 tests
         shell: msys2 {0}
         run: |
-          ctest --test-dir build-native-v2 --output-on-failure
+          set -o pipefail
+          ctest --test-dir build-native-v2 --output-on-failure --verbose 2>&1 | tee ci-evidence-native-v2/ctest.log
 
       - name: Load native v2 QML offscreen
         shell: msys2 {0}
