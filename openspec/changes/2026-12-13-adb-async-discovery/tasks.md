@@ -1,12 +1,23 @@
 # Tasks
 
-- [ ] 1. Add OpenSpec contract for asynchronous ADB discovery, cancellation and generation handling.
-- [ ] 2. Extend AdbClient version/devices/mDNS calls and AdbBinaryResolver probing to accept cancellation tokens.
-- [ ] 3. Add immutable discovery snapshot/state types with explicit distinction between empty list and command failure.
-- [ ] 4. Implement worker QObject and coordinator with owned QThread, cancellation, generation IDs and deterministic shutdown.
-- [ ] 5. Wire AppController properties/invokable to the coordinator without running subprocess work on the GUI thread.
-- [ ] 6. Update QML with refresh, discovering, error, empty and device-list states; preserve truthful session status.
-- [ ] 7. Add fake-ADB and coordinator tests for cancellation, stale results, command failures, mDNS partial failure and shutdown.
+- [x] 1. Add OpenSpec contract for asynchronous ADB discovery, cancellation and generation handling.
+- [x] 2. Extend AdbClient version/devices/mDNS calls and AdbBinaryResolver probing to accept cancellation tokens.
+- [x] 3. Add immutable discovery snapshot/state types with explicit distinction between empty list and command failure.
+- [x] 4. Implement worker QObject and coordinator with owned QThread, cancellation, generation IDs and deterministic shutdown.
+- [x] 5. Wire AppController properties/invokable to the coordinator without running subprocess work on the GUI thread.
+- [x] 6. Update QML with refresh, discovering, error, empty and device-list states; preserve truthful session status.
+- [ ] 7. Add fake-ADB and coordinator tests for cancellation, stale results, command failures, mDNS partial failure and shutdown. (Initial snapshot/cancel tests added; broader failure/race coverage pending.)
 - [ ] 8. Verify legacy v1 and C# v2 trees remain untouched.
 - [ ] 9. Run Windows CI; record source SHA, build, verbose CTest, QML smoke and artifact.
 - [ ] 10. Add manual Windows real-platform-tools/physical-device checklist; leave it open until executed on a real host.
+
+## Implementation checkpoint (2026-12-13)
+
+- Added cancellation propagation from AdbBinaryResolver through AdbClient probes and commands to AdbRunner.
+- Added AdbDiscoverySnapshot with explicit Ready/Error/Cancelled state, separate device-list and mDNS success flags, parsed device/service records and bounded diagnostics.
+- Added a dedicated QThread worker and coordinator. Refresh requests receive monotonically increasing generations; newer requests cancel active work and replace the pending request; stale generations are suppressed.
+- Wired AppController properties and refresh/cancel invokables to the coordinator. ADB process work is invoked only on the worker thread.
+- Updated QML with refresh/cancel controls, status text and a discovered-device list. The session card remains explicitly inactive.
+- Added initial fake-ADB tests for a successful typed snapshot and cancellation before queued work starts.
+- Source implementation has been pushed to `v2-native-architecture`. Windows CI and broader race/failure tests are pending.
+- No real Platform Tools, ADB daemon persistence, physical phone, USB driver or Wi-Fi discovery test is claimed.
