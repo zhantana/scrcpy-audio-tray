@@ -93,3 +93,14 @@ Run 49078539161 launched the executable from native PowerShell after adding the 
 This proves the earlier exit 127 was not merely a Bash path issue. The executable file exists and the loader starts, but an imported DLL entry point cannot be resolved. The prior `ldd` report showed unresolved API-set names, but does not identify the exact missing symbol.
 
 The next run includes a trivial GCC/UCRT64 hello-world executable, its dependency report, and the scrcpy PE import table. This will distinguish a general UCRT64 runtime problem from a scrcpy/FFmpeg/SDL dependency problem. The exact missing entry point remains undetermined.
+
+
+## Sixth attempt: UCRT hello-world isolation
+
+Artifact from run 49078555520 confirms:
+- The trivial GCC/UCRT64 hello-world executable ran successfully inside the MSYS2 UCRT64 shell and printed `UCRT64 runtime OK`.
+- Its `ldd` output resolved only the normal Windows system libraries and `ucrtbase.dll`.
+- The scrcpy PE import table directly lists UCRT API-set imports, including `api-ms-win-crt-private-l1-1-0.dll`, in addition to FFmpeg, SDL3 and libusb DLLs.
+- The scrcpy dependency report resolves the named FFmpeg/SDL3/libusb DLLs from `/ucrt64/bin`, but the Windows process still exits with `0xC0000139`.
+
+This narrows the issue to the scrcpy executable/import set or one of its linked components rather than a general failure to run UCRT64 programs. The exact missing symbol is still not identified. The MINGW64 validation is now running in parallel because it is the official scrcpy-documented MSYS2 Windows environment.
