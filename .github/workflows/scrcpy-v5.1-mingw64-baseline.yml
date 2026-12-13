@@ -19,6 +19,8 @@ on:
       - ".github/workflows/scrcpy-v5.1-mingw64-baseline.yml"
       - "third_party/scrcpy"
       - "third_party/patches/scrcpy/**"
+      - "ci/msys2/mingw64-scrcpy-packages.lock"
+      - "tools/ci/verify_msys2_lock.sh"
       - "openspec/changes/2026-12-13-mingw64-toolchain-validation/**"
 
 permissions:
