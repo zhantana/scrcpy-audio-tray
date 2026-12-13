@@ -3,12 +3,12 @@
 - [x] 1. Create CMake/C++20/Qt 6 application target under `src/native-v2`; initial Windows MINGW64 build succeeded (CI run 49081588991).
 - [x] 2. Add QML shell and truthful idle/disconnected states; offscreen QML smoke succeeded (CI run 49081588991).
 - [x] 3. Implement transport-aware DeviceIdentity and unit tests; initial identity suite passed in CI run 49081588991.
-- [ ] 4. Implement and validate structured AdbRunner with bounded output, timeout and cancellation.
+- [x] 4. Implement and validate structured AdbRunner with bounded output, timeout and cancellation (Windows CI run 49082910592; see checkpoint below).
 - [ ] 5. Implement and validate Windows Job Object ownership and process-tree teardown, including containment failure handling.
-- [ ] 6. Add process helper and AdbRunner regression tests; current implementation is awaiting CI validation.
+- [x] 6. Add process helper and AdbRunner regression tests; the consolidated Qt Test executable passed in Windows CI run 49082910592.
 - [x] 7. Add MINGW64 CI build/test/QML smoke workflow with package-lock enforcement.
 - [ ] 8. Verify legacy v1/v2 files remain unchanged against the baseline audit.
-- [ ] 9. Record CI evidence and update this task list after process-runner tests pass.
+- [x] 9. Record CI evidence and update this task list after process-runner tests pass (run 49082910592).
 
 
 ## Process-runner CI checkpoint (2026-12-13)
@@ -25,3 +25,12 @@
 - Linking `native-v2-tests.exe` then failed because both `DeviceIdentityTest.cpp` and `AdbRunnerTest.cpp` supplied `QTEST_GUILESS_MAIN`, producing duplicate `main` definitions. The test suite did not execute.
 - Merged the device identity test slots into the single `AdbRunnerTest.cpp` runner, removed the second test source from the CMake executable and deleted the now-redundant source file. The suite retains the identity and process-runner assertions while having one executable entry point.
 - Updated the design to require one Qt Test main per executable. The fix is not validated until a subsequent CI run builds and executes the tests; tasks 4–6 and 9 remain open.
+
+## Successful process-runner CI checkpoint (2026-12-13)
+
+- Windows GitHub Actions run: [49082910592](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49082910592), job `150981747784`, checked out source commit `c64c4eafc581f1ad43695fc07af72f2ecfca576a` on `v2-native-architecture`.
+- The run completed successfully. The MINGW64 package lock and its LF/CRLF regression suite passed; CMake configure succeeded; all 49 Ninja build steps completed; `native-v2-tests.exe` linked; CTest reported `1/1` test passed; and the QML offscreen `--smoke-test` completed successfully.
+- The consolidated Qt Test executable includes device identity assertions and AdbRunner cases for literal argument boundaries, bounded stdout/stderr retention while draining, runtime timeout, and cancellation.
+- Build evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49082910592/artifacts/16663575238).
+- This validates the current structured QProcess-based runner's exercised behavior on the Windows CI host. It does **not** validate race-free process-tree containment: `QProcess::start()` still occurs before `WindowsJob::attach()`, and there is no descendant-spawn test. Task 5 therefore remains open. The suspended `CreateProcessW` implementation is tracked separately in `2026-12-13-windows-job-object-launch`.
+- This CI run is a build/test/smoke result, not a local Windows desktop, physical Android device, ADB hardware, WASAPI, or end-to-end audio acceptance test.
