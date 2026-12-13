@@ -11,12 +11,11 @@ failed=0
 while read -r package expected _; do
     [[ -z "${package:-}" ]] && continue
     case "$package" in [#]*) continue ;; esac
-    if ! actual_line="$(pacman -Q "$package" 2>/dev/null)"; then
+    if ! actual="$(pacman -Q "$package" 2>/dev/null | awk '{print $2}')"; then
         echo "MISSING: $package (expected $expected)" >&2
         failed=1
         continue
     fi
-    actual="${actual_line##* }"
     if [[ "$actual" != "$expected" ]]; then
         echo "VERSION MISMATCH: $package expected=$expected actual=$actual" >&2
         failed=1
