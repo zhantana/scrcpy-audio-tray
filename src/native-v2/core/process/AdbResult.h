@@ -9,6 +9,8 @@ struct AdbResult {
     bool timedOut = false;
     bool cancelled = false;
     bool outputTruncated = false;
+    // True only when the Windows process was assigned to its Job Object before resume.
+    // Portable fallback backends do not claim process-tree containment.
     bool processTreeContained = false;
     int exitCode = -1;
     QProcess::ExitStatus exitStatus = QProcess::CrashExit;
