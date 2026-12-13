@@ -714,10 +714,27 @@ private slots:
             &controller, "applyDiscoverySnapshot", Qt::DirectConnection,
             Q_ARG(AdbDiscoverySnapshot, snapshot)));
 
-        QVERIFY(!controller.connectWirelessService(QStringLiteral("192.0.2.51:37099")));
-        QVERIFY(controller.connectWirelessService(service.endpoint));
+        const bool rejectedUnadvertised =
+            !controller.connectWirelessService(QStringLiteral("192.0.2.51:37099"));
+        std::fprintf(stderr, "[connect-test] rejected unadvertised=%d state=%s message=%s active=%d\\n",
+            rejectedUnadvertised, qPrintable(controller.wirelessOperationState()),
+            qPrintable(controller.wirelessOperationMessage()), controller.wirelessOperationActive());
+        std::fflush(stderr);
+        QVERIFY(rejectedUnadvertised);
+
+        const bool acceptedAdvertised = controller.connectWirelessService(service.endpoint);
+        std::fprintf(stderr, "[connect-test] accepted advertised=%d state=%s message=%s active=%d\\n",
+            acceptedAdvertised, qPrintable(controller.wirelessOperationState()),
+            qPrintable(controller.wirelessOperationMessage()), controller.wirelessOperationActive());
+        std::fflush(stderr);
+        QVERIFY(acceptedAdvertised);
+
         QTRY_COMPARE_WITH_TIMEOUT(controller.wirelessOperationState(),
                                   QStringLiteral("Connected"), 10000);
+        std::fprintf(stderr, "[connect-test] completed state=%s message=%s active=%d\\n",
+            qPrintable(controller.wirelessOperationState()),
+            qPrintable(controller.wirelessOperationMessage()), controller.wirelessOperationActive());
+        std::fflush(stderr);
         QVERIFY(controller.wirelessOperationMessage().contains(
             QStringLiteral("connection succeeded")));
     }
