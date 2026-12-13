@@ -39,7 +39,7 @@ private:
     }
 
     QByteArray normalizeNewlines(QByteArray output) const {
-        output.replace("\\r\\n", "\\n");
+        output.replace("\r\n", "\n");
         return output;
     }
 
@@ -124,7 +124,7 @@ private slots:
     }
 
     void adbDevicesParserKeepsSameModelPhonesDistinct() {
-        const AdbClient client(AdbClient::probe(helperPath()));
+        const AdbClient client(AdbClient::probe(adbFixturePath()));
         const AdbResult result = client.devices();
         QVERIFY2(result.succeeded(), qPrintable(result.errorString));
         QVERIFY(result.persistentChildrenMayOutlive);
@@ -148,7 +148,7 @@ private slots:
     }
 
     void adbMdnsParserPreservesExactServiceIdentity() {
-        const AdbClient client(AdbClient::probe(helperPath()));
+        const AdbClient client(AdbClient::probe(adbFixturePath()));
         const AdbResult result = client.mdnsServices();
         QVERIFY2(result.succeeded(), qPrintable(result.errorString));
 
@@ -169,28 +169,28 @@ private slots:
     }
 
     void adbPairConnectAndDeviceCommandsUseStructuredArguments() {
-        const AdbClient client(AdbClient::probe(helperPath()));
+        const AdbClient client(AdbClient::probe(adbFixturePath()));
 
         const AdbResult connectResult = client.connect(QStringLiteral("192.0.2.50:5555"));
         QVERIFY(connectResult.succeeded());
-        QCOMPARE(connectResult.standardOutput,
+        QCOMPARE(normalizeNewlines(connectResult.standardOutput),
                  QByteArray("connect\n192.0.2.50:5555\n"));
         QVERIFY(connectResult.persistentChildrenMayOutlive);
 
         const AdbResult pairResult =
             client.pair(QStringLiteral("[2001:db8::1]:5555"), QStringLiteral("123456"));
         QVERIFY(pairResult.succeeded());
-        QCOMPARE(pairResult.standardOutput,
+        QCOMPARE(normalizeNewlines(pairResult.standardOutput),
                  QByteArray("pair\n[2001:db8::1]:5555\n123456\n"));
 
         const AdbResult stateResult = client.getState(QStringLiteral("R58M100001A"));
         QVERIFY(stateResult.succeeded());
-        QCOMPARE(stateResult.standardOutput,
+        QCOMPARE(normalizeNewlines(stateResult.standardOutput),
                  QByteArray("-s\nR58M100001A\nget-state\n"));
     }
 
     void adbInputValidationRejectsMalformedValuesBeforeLaunch() {
-        const AdbClient client(AdbClient::probe(helperPath()));
+        const AdbClient client(AdbClient::probe(adbFixturePath()));
 
         const AdbResult badEndpoint = client.connect(QStringLiteral("192.0.2.50:5555;shutdown"));
         QVERIFY(!badEndpoint.started);
