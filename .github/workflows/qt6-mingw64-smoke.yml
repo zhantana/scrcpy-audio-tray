@@ -16,6 +16,8 @@ on:
     paths:
       - "experiments/qt6-ucrt64-smoke/**"
       - ".github/workflows/qt6-mingw64-smoke.yml"
+      - "ci/msys2/mingw64-qt-packages.lock"
+      - "tools/ci/verify_msys2_lock.sh"
 
 permissions:
   contents: read
