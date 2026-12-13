@@ -81,3 +81,15 @@ The next workflow revision:
 - invokes scrcpy directly from native PowerShell with the UCRT64 DLL directory on PATH, so Windows loader diagnostics and the actual process exit code are visible.
 
 No runtime success is claimed yet.
+
+
+## Fifth attempt: Windows loader returned STATUS_ENTRYPOINT_NOT_FOUND
+
+Run 49078539161 launched the executable from native PowerShell after adding the UCRT64 DLL directory to PATH. The process returned:
+
+- decimal exit code: `-1073741511`
+- NTSTATUS: `0xC0000139` (`STATUS_ENTRYPOINT_NOT_FOUND`)
+
+This proves the earlier exit 127 was not merely a Bash path issue. The executable file exists and the loader starts, but an imported DLL entry point cannot be resolved. The prior `ldd` report showed unresolved API-set names, but does not identify the exact missing symbol.
+
+The next run includes a trivial GCC/UCRT64 hello-world executable, its dependency report, and the scrcpy PE import table. This will distinguish a general UCRT64 runtime problem from a scrcpy/FFmpeg/SDL dependency problem. The exact missing entry point remains undetermined.
