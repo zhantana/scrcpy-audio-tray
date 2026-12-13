@@ -7,10 +7,16 @@ target_link_libraries(native-v2-process-helper
         Qt6::Core
 )
 
+if(WIN32)
+    set(ADB_FIXTURE_NAME adb.exe)
+else()
+    set(ADB_FIXTURE_NAME adb)
+endif()
+
 add_custom_command(TARGET native-v2-process-helper POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:native-v2-process-helper>
-        $<TARGET_FILE_DIR:native-v2-process-helper>/adb.exe
+        $<TARGET_FILE_DIR:native-v2-process-helper>/${ADB_FIXTURE_NAME}
     VERBATIM
 )
 
