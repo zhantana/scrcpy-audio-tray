@@ -110,6 +110,14 @@ private slots:
         QCOMPARE(normalizedOutput, expected);
     }
 
+    void invalidExecutableFailsWithoutStarting() {
+        AdbCommand command;
+        command.executablePath = helperPath() + QStringLiteral(".does-not-exist");
+        const AdbResult result = AdbRunner{}.run(command);
+        QVERIFY(!result.started);
+        QVERIFY(!result.errorString.isEmpty());
+    }
+
     void outputIsDrainedButBounded() {
         AdbCommand command;
         command.executablePath = helperPath();
@@ -159,6 +167,32 @@ private slots:
     }
 
 #if defined(Q_OS_WIN)
+    void timeoutKillsDescendantProcesses() {
+        AdbCommand command;
+        command.executablePath = helperPath();
+        command.arguments = {QStringLiteral("--spawn-child")};
+        command.timeoutMs = 300;
+
+        const AdbResult result = AdbRunner{}.run(command);
+        QVERIFY(result.started);
+        QVERIFY(result.timedOut);
+        bool pidOk = false;
+        const qint64 childPid = QString::fromUtf8(result.standardOutput).trimmed()
+                                    .toLongLong(&pidOk);
+        QVERIFY(pidOk);
+        QVERIFY(childPid > 0);
+
+        HANDLE child = OpenProcess(SYNCHRONIZE, FALSE,
+                                   static_cast<DWORD>(childPid));
+        if (child) {
+            const DWORD wait = WaitForSingleObject(child, 3000);
+            CloseHandle(child);
+            QCOMPARE(wait, static_cast<DWORD>(WAIT_OBJECT_0));
+        } else {
+            QCOMPARE(GetLastError(), static_cast<DWORD>(ERROR_INVALID_PARAMETER));
+        }
+    }
+
     void cancellationKillsDescendantProcesses() {
         AdbCommand command;
         command.executablePath = helperPath();
