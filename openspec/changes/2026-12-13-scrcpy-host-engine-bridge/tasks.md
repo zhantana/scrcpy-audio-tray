@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] 1. Add the pinned scrcpy v5.1 source as a traceable submodule and record the patch policy.
+- [x] 1. Add the pinned scrcpy v5.1 source as a traceable submodule and record the patch policy (`third_party/scrcpy`; patch manifest at `third_party/patches/scrcpy/manifest.yml`).
 - [ ] 2. Refactor the upstream CLI lifecycle into an explicit session object without changing behavior.
 - [ ] 3. Define and implement the versioned C ABI (create/start/stop/join/destroy/events).
 - [ ] 4. Add lifecycle tests for startup failure, disconnect, repeated stop and teardown races.
