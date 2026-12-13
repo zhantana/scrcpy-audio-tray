@@ -6,6 +6,8 @@
 #include <QList>
 #include <QProcessEnvironment>
 
+#include <atomic>
+
 struct AdbBinaryCandidate {
     QString path;
     QString source;
@@ -29,5 +31,6 @@ public:
         const QString &configuredPath = {},
         const QProcessEnvironment &environment = QProcessEnvironment::systemEnvironment(),
         const QString &pathCandidate = {},
-        const AdbRunner &runner = {});
+        const AdbRunner &runner = {},
+        const std::atomic_bool *cancellation = nullptr);
 };
