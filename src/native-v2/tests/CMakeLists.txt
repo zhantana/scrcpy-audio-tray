@@ -2,6 +2,11 @@ add_executable(native-v2-process-helper
     ProcessTestHelper.cpp
 )
 
+target_link_libraries(native-v2-process-helper
+    PRIVATE
+        Qt6::Core
+)
+
 add_executable(native-v2-tests
     DeviceIdentityTest.cpp
     AdbRunnerTest.cpp
