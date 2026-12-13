@@ -26,3 +26,10 @@ Neither first attempt provides a MINGW64 compile/runtime result. The corrected w
 Run 49079095251 reached Meson configuration but failed because `pkg-config` could not find `libusb-1.0.pc`. The intended manual-download/install step had not actually been inserted into the workflow: the previous automated edit targeted a non-existent step name, so the package was removed from the setup list but never installed.
 
 The workflow now explicitly adds the verified download and `pacman -U` installation after the server artifact step, then records `pacman -Q mingw-w64-x86_64-libusb` and `pkg-config --modversion libusb-1.0` before Meson configuration. The next run is the first one that actually executes this package installation.
+
+
+## Third scrcpy attempt: mirror redirector blocked by Cloudflare
+
+Run 49079343102 executed the newly inserted package download step, but `mirror.msys2.org` returned a Cloudflare browser-verification challenge to the hosted runner. The hash verification correctly failed and stopped the build.
+
+The workflow now downloads from the MSYS2 primary package repository `repo.msys2.org` directly, as recommended by the official MSYS2 mirror documentation, rather than the geo-redirector. The package SHA-256 check remains mandatory.
