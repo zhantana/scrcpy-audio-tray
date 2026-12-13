@@ -52,3 +52,10 @@
 - The earlier CTest failures were in the new ADB client assertions, not the application build. The test fixture needed to be staged as adb.exe because AdbClient intentionally rejects arbitrary executable names; several tests still referenced the generic helper path. The Windows QTextStream fixture also emits CRLF, while assertions expected LF.
 - Corrected all ADB client tests to use the staged adb.exe fixture, retained one explicit negative test for the generic helper path, and normalized CRLF before comparing command output (commit `dccc8922245434590ec574aac9fd0d2f9dee0b4c`).
 - Run 49085365909 then passed the full test executable.
+
+## Verbose-test CI confirmation (2026-12-13)
+
+- Workflow run [49085456629](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085456629) checked out commit `edc840073f88b53260b6303634a0a4d18d0175bb` and succeeded.
+- CTest invoked native-v2-tests.exe with Qt Test `-v1`, passed `1/1` in 2.16 seconds; the QML offscreen smoke also passed.
+- Evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085456629/artifacts/16664046866).
+- The executable is validated only through the fake adb.exe fixture in CI. The exact real platform-tools ADB server startup, persistence and pipe EOF remain untested and are intentionally left as task 10.
