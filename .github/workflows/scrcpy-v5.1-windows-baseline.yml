@@ -79,7 +79,7 @@ jobs:
           meson setup build-scrcpy-debug third_party/scrcpy \
             --buildtype=debug \
             -Dportable=true \
-            -Dprebuilt_server=scrcpy-server-v5.1 \
+            -Dprebuilt_server=../scrcpy-server-v5.1 \
             -Dd3d11va=true
 
       - name: Build and test upstream debug client
@@ -97,7 +97,7 @@ jobs:
             --buildtype=release \
             --strip \
             -Dportable=true \
-            -Dprebuilt_server=scrcpy-server-v5.1 \
+            -Dprebuilt_server=../scrcpy-server-v5.1 \
             -Dd3d11va=true
           ninja -C build-scrcpy-release
           cp build-scrcpy-release/meson-logs/meson-log.txt ci-evidence/meson-release-log.txt
