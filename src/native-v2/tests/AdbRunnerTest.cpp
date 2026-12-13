@@ -2,6 +2,8 @@
 #  define NOMINMAX
 #endif
 
+#include "AdbClient.h"
+#include "AdbDeviceParser.h"
 #include "AdbRunner.h"
 #include "DeviceIdentity.h"
 
@@ -89,6 +91,112 @@ private slots:
         QVERIFY(first.physicalKey().isEmpty());
         QVERIFY(second.physicalKey().isEmpty());
         QVERIFY(!first.refersToSamePhysicalDevice(second));
+    }
+
+    void adbBinaryProbeValidatesVersionAndPath() {
+        const AdbBinaryInfo info = AdbClient::probe(helperPath());
+        QVERIFY2(info.validated, qPrintable(info.validationError));
+        QCOMPARE(info.protocolVersion, QStringLiteral("1.0.41"));
+        QCOMPARE(info.platformToolsVersion, QStringLiteral("35.0.2"));
+        QVERIFY(info.executablePath == helperPath());
+
+        const AdbClient client(info);
+        QVERIFY(client.isReady());
+        const AdbResult result = client.version();
+        QVERIFY2(result.succeeded(), qPrintable(result.errorString));
+        QVERIFY(result.persistentChildrenMayOutlive);
+        QVERIFY(!result.processTreeContained);
+    }
+
+    void adbDevicesParserKeepsSameModelPhonesDistinct() {
+        const AdbClient client(AdbClient::probe(helperPath()));
+        const AdbResult result = client.devices();
+        QVERIFY2(result.succeeded(), qPrintable(result.errorString));
+        QVERIFY(result.persistentChildrenMayOutlive);
+        QVERIFY(!result.processTreeContained);
+
+        const AdbDevicesParseResult parsed =
+            AdbDeviceParser::parseDevices(result.standardOutput);
+        QCOMPARE(parsed.devices.size(), 4);
+        QVERIFY(parsed.diagnostics.isEmpty());
+        QCOMPARE(parsed.devices.at(0).identity.serial, QStringLiteral("R58M100001A"));
+        QCOMPARE(parsed.devices.at(1).identity.serial, QStringLiteral("R58M100002B"));
+        QCOMPARE(parsed.devices.at(0).identity.model, QStringLiteral("Pixel_7"));
+        QCOMPARE(parsed.devices.at(1).identity.model, QStringLiteral("Pixel_7"));
+        QVERIFY(!parsed.devices.at(0).identity.refersToSamePhysicalDevice(
+            parsed.devices.at(1).identity));
+        QCOMPARE(parsed.devices.at(0).identity.transportId, QStringLiteral("4"));
+        QCOMPARE(parsed.devices.at(0).identity.transportKind, TransportKind::Usb);
+        QCOMPARE(parsed.devices.at(2).state, QStringLiteral("offline"));
+        QCOMPARE(parsed.devices.at(2).identity.transportKind, TransportKind::Tcp);
+        QCOMPARE(parsed.devices.at(3).state, QStringLiteral("unauthorized"));
+    }
+
+    void adbMdnsParserPreservesExactServiceIdentity() {
+        const AdbClient client(AdbClient::probe(helperPath()));
+        const AdbResult result = client.mdnsServices();
+        QVERIFY2(result.succeeded(), qPrintable(result.errorString));
+
+        const AdbMdnsParseResult parsed =
+            AdbDeviceParser::parseMdnsServices(result.standardOutput);
+        QCOMPARE(parsed.services.size(), 1);
+        QVERIFY(parsed.diagnostics.isEmpty());
+        QCOMPARE(parsed.services.first().serviceInstance,
+                 QStringLiteral("Pixel_8._adb-tls-connect._tcp."));
+        QCOMPARE(parsed.services.first().serviceType,
+                 QStringLiteral("_adb-tls-connect._tcp."));
+        QCOMPARE(parsed.services.first().endpoint, QStringLiteral("192.0.2.50:37099"));
+    }
+
+    void adbPairConnectAndDeviceCommandsUseStructuredArguments() {
+        const AdbClient client(AdbClient::probe(helperPath()));
+
+        const AdbResult connectResult = client.connect(QStringLiteral("192.0.2.50:5555"));
+        QVERIFY(connectResult.succeeded());
+        QCOMPARE(connectResult.standardOutput,
+                 QByteArray("connect\n192.0.2.50:5555\n"));
+        QVERIFY(connectResult.persistentChildrenMayOutlive);
+
+        const AdbResult pairResult =
+            client.pair(QStringLiteral("[2001:db8::1]:5555"), QStringLiteral("123456"));
+        QVERIFY(pairResult.succeeded());
+        QCOMPARE(pairResult.standardOutput,
+                 QByteArray("pair\n[2001:db8::1]:5555\n123456\n"));
+
+        const AdbResult stateResult = client.getState(QStringLiteral("R58M100001A"));
+        QVERIFY(stateResult.succeeded());
+        QCOMPARE(stateResult.standardOutput,
+                 QByteArray("-s\nR58M100001A\nget-state\n"));
+    }
+
+    void adbInputValidationRejectsMalformedValuesBeforeLaunch() {
+        const AdbClient client(AdbClient::probe(helperPath()));
+
+        const AdbResult badEndpoint = client.connect(QStringLiteral("192.0.2.50:5555;shutdown"));
+        QVERIFY(!badEndpoint.started);
+        QVERIFY(!badEndpoint.errorString.isEmpty());
+
+        const AdbResult badPort = client.connect(QStringLiteral("192.0.2.50:65536"));
+        QVERIFY(!badPort.started);
+
+        const AdbResult badPairingCode =
+            client.pair(QStringLiteral("phone.local:5555"), QStringLiteral("１２３４５６"));
+        QVERIFY(!badPairingCode.started);
+
+        const AdbResult badSerial = client.getState(QStringLiteral("-s;other-device"));
+        QVERIFY(!badSerial.started);
+    }
+
+    void adbEndpointAndPairingValidatorsCoverIpv4DnsAndIpv6() {
+        QVERIFY(AdbClient::isValidEndpoint(QStringLiteral("192.0.2.1:5555")));
+        QVERIFY(AdbClient::isValidEndpoint(QStringLiteral("phone.local:5555")));
+        QVERIFY(AdbClient::isValidEndpoint(QStringLiteral("[2001:db8::1]:5555")));
+        QVERIFY(!AdbClient::isValidEndpoint(QStringLiteral("2001:db8::1:5555")));
+        QVERIFY(!AdbClient::isValidEndpoint(QStringLiteral("host:0")));
+        QVERIFY(!AdbClient::isValidEndpoint(QStringLiteral("bad host:5555")));
+        QVERIFY(AdbClient::isValidPairingCode(QStringLiteral("123456")));
+        QVERIFY(!AdbClient::isValidPairingCode(QStringLiteral("12345")));
+        QVERIFY(!AdbClient::isValidPairingCode(QStringLiteral("１２３４５６")));
     }
 
     void argumentBoundariesRemainLiteral() {
