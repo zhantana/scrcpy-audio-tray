@@ -75,3 +75,34 @@ It is not under the controlled-fork change's own `audit/` directory. Future refe
 3. Resume with the next unchecked task in the relevant OpenSpec change.
 4. For each independently completed step, update the relevant `tasks.md` and evidence/audit file, push it to `v2-native-architecture`, report the commit and links, then pause at that checkpoint.
 5. Never modify protected branches without explicit user approval.
+
+## Recovery update: typed ADB discovery and binary resolver (2026-12-13 08:12 UTC)
+
+The following work was added after the earlier checkpoint:
+
+### ADB discovery/client layer
+
+- `src/native-v2/core/device/AdbBinaryInfo.h`, `AdbClient.h/.cpp`, `AdbDeviceRecord.h`, and `AdbDeviceParser.h/.cpp` now provide version probing, typed ADB commands, strict endpoint/pairing/serial validation, `devices -l` parsing, and mDNS service parsing.
+- Same-model devices remain distinct by serial/transport identity; model is display metadata only.
+- Operational ADB commands use the explicit persistent-child policy only after the candidate executable passes the ADB path/version probe. The initial probe itself uses tree termination.
+- Fixture-based tests cover command argument boundaries, parser behavior, identity, endpoint validation and fake ADB invocation.
+- Successful Windows CI: [run 49085365909](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085365909), source `dccc8922245434590ec574aac9fd0d2f9dee0b4c`, CTest 1/1 and QML offscreen smoke passed. Follow-up verbose test run [49085456629](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085456629), source `edc840073f88b53260b6303634a0a4d18d0175bb`, also succeeded.
+- Real Platform Tools/ADB daemon integration remains open; the CI fixture is not a real ADB server.
+
+### ADB binary resolver
+
+- Added `AdbBinaryResolver.h/.cpp`, wired into both app and test CMake targets.
+- Resolution order: configured path, ANDROID_SDK_ROOT, ANDROID_HOME, Windows LOCALAPPDATA Android SDK path, then PATH.
+- Candidate normalization/deduplication, source attribution, validation fall-through and candidate diagnostics are implemented.
+- Qt tests cover order, Windows case-insensitive deduplication, configured path precedence, rejected-candidate fallback and all-invalid behavior.
+- OpenSpec: `openspec/changes/2026-12-13-adb-binary-resolution/`; tasks 1–7 checked, task 8 awaits CI.
+- Source commit: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`.
+- CI run [49085763829](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085763829) was in progress at the time of the checkpoint; inspect its final result before proceeding.
+
+### Current branch and boundaries
+
+- Repository: `zhantana/scrcpy-audio-tray`
+- Only working branch: `v2-native-architecture`
+- Last known source head before this checkpoint: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`; the OpenSpec checkpoint commit follows it.
+- Protected branches `main`, `v1-stable`, and `v2-rewrite` remain untouched.
+- Do not claim resolver CI success until run 49085763829 is inspected. Do not claim physical-device, real ADB server, WASAPI, end-to-end audio, performance, or full parity validation.
