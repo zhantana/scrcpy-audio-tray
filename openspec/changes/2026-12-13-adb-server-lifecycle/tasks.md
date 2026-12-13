@@ -7,7 +7,7 @@
 - [x] 5. Add Windows regression tests proving the preserve policy leaves a descendant alive on timeout and cancellation; each test explicitly cleans up its fixture.
 - [x] 6. Keep existing default-policy descendant timeout/cancellation tests passing.
 - [x] 7. Update ADB process OpenSpec requirements and record the official ADB server-launch rationale.
-- [ ] 8. Run Windows CI and record source SHA, job, test output and artifact.
+- [x] 8. Run Windows CI and record source SHA, job, test output and artifact.
 - [ ] 9. Add a later real-platform-tools integration gate for ADB server persistence and pipe EOF.
 
 ## Implementation checkpoint (2026-12-13)
@@ -39,3 +39,11 @@
 - Evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084256146/artifacts/16664075314).
 - Later fixture-hardening commits add explicit failure when handle isolation cannot be set, reduce the fixture lifetime, and add a 20-second CTest timeout. Run 49084397838 validates the strict handle-isolation check; its result is still pending.
 - A second run, [49084102296](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084102296), checked out the cancellation-test commit before the handle-isolation fixture fix. CTest failed after 121.23 seconds, consistent with both timeout and cancellation cases waiting for the detached fixture's 60-second inherited pipe handles. The corrected helper commit is covered by successful run 49084256146.
+
+## Final Windows CI checkpoint (2026-12-13)
+
+- Workflow run [49084397838](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084397838) completed successfully on source commit `e122abc1f793a53f8293ed9a8e59c2e53086296f`.
+- Job: `150986405805`. Toolchain verification, CMake configure, application build, test build, CTest and QML offscreen smoke all succeeded.
+- Ninja completed all 51 build steps. CTest passed `1/1` in 1.99 seconds (2.00 seconds total). The test executable includes both persistent-child timeout and cancellation cases, strict handle-inheritance setup, and explicit fixture cleanup.
+- Evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084397838/artifacts/16663877189).
+- This closes the code/CI task for the explicit child-lifetime policy. Task 9 remains open: real ADB server persistence and stdout/stderr EOF must still be tested against the exact pinned Windows platform-tools binary on a Windows host.
