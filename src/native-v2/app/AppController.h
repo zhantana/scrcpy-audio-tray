@@ -10,7 +10,7 @@ struct AdbDiscoverySnapshot;
 class AppController final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString applicationVersion READ applicationVersion CONSTANT)
-    Q_PROPERTY(QString connectionStatus READ connectionStatus CONSTANT)
+    Q_PROPERTY(QString connectionStatus READ connectionStatus NOTIFY discoveryChanged)
     Q_PROPERTY(QString sessionStatus READ sessionStatus CONSTANT)
     Q_PROPERTY(QString discoveryState READ discoveryState NOTIFY discoveryChanged)
     Q_PROPERTY(QString discoveryMessage READ discoveryMessage NOTIFY discoveryChanged)
