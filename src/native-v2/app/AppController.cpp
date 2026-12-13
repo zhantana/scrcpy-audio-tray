@@ -99,6 +99,76 @@ void AppController::cancelDiscovery() {
     m_discovery->cancel();
 }
 
+bool AppController::pairWirelessDevice(const QString &endpoint, QString pairingCode) {
+    if (m_wirelessOperationActive || m_discovering) {
+        m_wirelessOperationMessage = QStringLiteral("Wait for the current ADB operation to finish.");
+        pairingCode.fill(QChar(0));
+        pairingCode.clear();
+        emit discoveryChanged();
+        return false;
+    }
+    if (!AdbClient::isValidEndpoint(endpoint)
+        || !AdbClient::isValidPairingCode(pairingCode)) {
+        m_wirelessOperationState = QStringLiteral("Invalid input");
+        m_wirelessOperationMessage = QStringLiteral("Enter a valid pairing host:port and exactly six ASCII digits.");
+        pairingCode.fill(QChar(0));
+        pairingCode.clear();
+        emit discoveryChanged();
+        return false;
+    }
+
+    const bool accepted = m_wirelessOperation->pair(endpoint.trimmed(), pairingCode);
+    pairingCode.fill(QChar(0));
+    pairingCode.clear();
+    if (!accepted) {
+        m_wirelessOperationState = QStringLiteral("Busy");
+        m_wirelessOperationMessage = QStringLiteral("Another wireless ADB operation is already running.");
+        emit discoveryChanged();
+    }
+    return accepted;
+}
+
+bool AppController::connectWirelessService(const QString &endpoint) {
+    if (m_wirelessOperationActive || m_discovering) {
+        m_wirelessOperationMessage = QStringLiteral("Wait for device discovery or the current ADB operation to finish.");
+        emit discoveryChanged();
+        return false;
+    }
+    if (!m_mdnsQuerySucceeded) {
+        m_wirelessOperationMessage = QStringLiteral("Refresh discovery before connecting to a wireless service.");
+        emit discoveryChanged();
+        return false;
+    }
+
+    bool selectedService = false;
+    for (const QVariant &value : m_services) {
+        const QVariantMap service = value.toMap();
+        if (service.value(QStringLiteral("endpoint")).toString() == endpoint
+            && service.value(QStringLiteral("serviceType")).toString()
+                == QStringLiteral("_adb-tls-connect._tcp.")) {
+            selectedService = true;
+            break;
+        }
+    }
+    if (!selectedService || !AdbClient::isValidEndpoint(endpoint)) {
+        m_wirelessOperationMessage = QStringLiteral("Select a current advertised wireless connect service.");
+        emit discoveryChanged();
+        return false;
+    }
+
+    const bool accepted = m_wirelessOperation->connect(endpoint);
+    if (!accepted) {
+        m_wirelessOperationState = QStringLiteral("Busy");
+        m_wirelessOperationMessage = QStringLiteral("Another wireless ADB operation is already running.");
+        emit discoveryChanged();
+    }
+    return accepted;
+}
+
+void AppController::cancelWirelessOperation() {
+    m_wirelessOperation->cancel();
+}
+
 void AppController::applyDiscoverySnapshot(const AdbDiscoverySnapshot &snapshot) {
     QVariantList devices;
     for (const AdbDeviceRecord &record : snapshot.devices) {
