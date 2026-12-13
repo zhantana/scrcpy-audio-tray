@@ -94,14 +94,17 @@ private slots:
         command.arguments = {QStringLiteral("--echo-args"),
                              QStringLiteral("argument with spaces"),
                              QStringLiteral("&"),
-                             QStringLiteral("quote\"value")};
+                             QStringLiteral("quote\\\"value"),
+                             QStringLiteral("末尾反斜杠\\\\"),
+                             QStringLiteral(""),
+                             QStringLiteral("中文参数")};
 
         const AdbResult result = AdbRunner{}.run(command);
         QVERIFY2(result.succeeded(), qPrintable(result.errorString));
         QByteArray normalizedOutput = result.standardOutput;
         normalizedOutput.replace("\r\n", "\n");
         QCOMPARE(normalizedOutput,
-                 QByteArray("argument with spaces\n&\nquote\"value\n"));
+                 QByteArray("argument with spaces\\n&\\nquote\\\"value\\n末尾反斜杠\\\\n\\n中文参数\\n"));
     }
 
     void outputIsDrainedButBounded() {
