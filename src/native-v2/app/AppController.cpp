@@ -2,12 +2,15 @@
 
 #include "AdbDiscoveryCoordinator.h"
 #include "AdbDiscoverySnapshot.h"
+#include "AdbWirelessOperationCoordinator.h"
+#include "AdbClient.h"
 
 #include <QVariantMap>
 
-AppController::AppController(QObject *parent)
+AppController::AppController(const QString &adbPath, QObject *parent)
     : QObject(parent),
-      m_discovery(new AdbDiscoveryCoordinator({}, this)) {
+      m_discovery(new AdbDiscoveryCoordinator(adbPath, this)),
+      m_wirelessOperation(new AdbWirelessOperationCoordinator(adbPath, this)) {
     connect(m_discovery, &AdbDiscoveryCoordinator::discoveringChanged,
             this, [this](bool discovering) {
         m_discovering = discovering;
@@ -21,6 +24,15 @@ AppController::AppController(QObject *parent)
     });
     connect(m_discovery, &AdbDiscoveryCoordinator::snapshotReady,
             this, &AppController::applyDiscoverySnapshot);
+    connect(m_wirelessOperation, &AdbWirelessOperationCoordinator::activeChanged,
+            this, [this](bool active) {
+        m_wirelessOperationActive = active;
+        if (active)
+            m_wirelessOperationState = QStringLiteral("Running");
+        emit discoveryChanged();
+    });
+    connect(m_wirelessOperation, &AdbWirelessOperationCoordinator::operationFinished,
+            this, &AppController::applyWirelessOperationResult);
 }
 
 AppController::~AppController() = default;
