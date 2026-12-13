@@ -45,3 +45,7 @@ The Windows backend will own process creation instead of using QProcess for the 
 - Pipe deadlocks are possible if either stream is not drained concurrently.
 - Job Object assignment may be restricted by an enclosing job or process policy; fail closed and surface the reason.
 - Windows process creation and pipe handling require careful synchronization; keep this code isolated from UI threads.
+
+## Implementation note
+
+The Windows backend is implemented in `WindowsProcessRunner.cpp` and wired through `AdbRunner`. The test helper now creates a long-lived descendant, and Windows-only tests assert that timeout and cancellation terminate that descendant as well as the root process. Invalid-executable coverage exercises cleanup after pipes, the attribute list and the Job Object have been prepared. These tests are awaiting the current Windows CI run; implementation is not yet considered validated until that run passes.
