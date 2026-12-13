@@ -47,3 +47,7 @@ AdbRunner is blocking and must execute off the Qt GUI thread. This change provid
 - Unit tests use fixed stdout fixtures and fake helper invocations.
 - Windows CI validates process policy selection, argument boundaries, parser behavior and QML shell build.
 - A later manual integration gate uses the exact pinned Windows platform-tools adb.exe to verify --version, devices -l, mdns services, server persistence, and stdout/stderr EOF.
+
+## Persistent-policy trust boundary
+
+On Windows, AdbClient accepts only an absolute existing file named adb.exe. The version probe itself uses the default TerminateTree policy, because a candidate executable is not yet validated and must not be allowed to leave persistent children. Only after the ADB version output is recognized and the path is accepted does the AdbClient issue operational commands with PreservePersistentChildren. The policy is not exposed as a QML/UI setting.
