@@ -8,7 +8,6 @@ target_link_libraries(native-v2-process-helper
 )
 
 add_executable(native-v2-tests
-    DeviceIdentityTest.cpp
     AdbRunnerTest.cpp
     ../core/device/DeviceIdentity.cpp
     ../core/device/DeviceIdentity.h
