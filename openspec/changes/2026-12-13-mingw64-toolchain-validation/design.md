@@ -30,3 +30,12 @@ Prefer MINGW64 if both scrcpy and Qt jobs pass and runtime packaging is coherent
 ## Licensing
 
 The Qt MINGW64 package has its own exact license metadata and may differ by version from the UCRT64 package. Capture the installed package versions and review the actual modules shipped; do not reuse the UCRT64 license inventory without verification.
+
+
+## Critical package lock
+
+The CI workflows now keep explicit version locks for the packages that determine the compiler/runtime, Qt, FFmpeg, SDL, libusb, Meson and Ninja toolchains:
+- `ci/msys2/mingw64-scrcpy-packages.lock`
+- `ci/msys2/mingw64-qt-packages.lock`
+
+`tools/ci/verify_msys2_lock.sh` compares installed package versions from `pacman -Q` with these lock files and fails the job on drift. The full `pacman -Q` inventory is still uploaded as an artifact for each run; the lock files intentionally focus on critical direct toolchain/runtime packages rather than freezing every transitive MSYS2 base utility.
