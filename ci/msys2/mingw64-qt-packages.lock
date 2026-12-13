@@ -1,0 +1,11 @@
+# Critical MINGW64 packages for the Qt 6.12.1 application toolchain.
+# Update only through the OpenSpec dependency-pinning task.
+mingw-w64-x86_64-binutils 2.47-5
+mingw-w64-x86_64-cmake 4.5.1-2
+mingw-w64-x86_64-crt 14.0.0.r777.g38da246f8-2
+mingw-w64-x86_64-gcc 16.2.0-7
+mingw-w64-x86_64-headers 14.0.0.r777.g38da246f8-2
+mingw-w64-x86_64-ninja 1.13.2-1
+mingw-w64-x86_64-qt6-base 6.12.1-2
+mingw-w64-x86_64-qt6-declarative 6.12.1-1
+mingw-w64-x86_64-qt6-shadertools 6.12.1-1
