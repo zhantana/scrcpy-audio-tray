@@ -36,6 +36,12 @@ qt_add_executable(phone-audio-tray-native
     core/process/WindowsProcessRunner.h
 )
 
+target_include_directories(phone-audio-tray-native
+    PRIVATE
+        core/device
+        core/process
+)
+
 qt_add_qml_module(phone-audio-tray-native
     URI PhoneAudioTrayNative
     VERSION 1.0
