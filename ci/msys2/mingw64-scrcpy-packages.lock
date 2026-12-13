@@ -1,0 +1,13 @@
+# Critical MINGW64 packages for the scrcpy v5.1 host baseline.
+# Update only through the OpenSpec dependency-pinning task.
+mingw-w64-x86_64-binutils 2.47-5
+mingw-w64-x86_64-crt 14.0.0.r777.g38da246f8-2
+mingw-w64-x86_64-dav1d 1.5.5-1
+mingw-w64-x86_64-ffmpeg 9.1-2
+mingw-w64-x86_64-gcc 16.2.0-7
+mingw-w64-x86_64-headers 14.0.0.r777.g38da246f8-2
+mingw-w64-x86_64-libusb 1.0.30-1
+mingw-w64-x86_64-meson 1.12.1-3
+mingw-w64-x86_64-ninja 1.13.2-1
+mingw-w64-x86_64-pkgconf 1~3.0.11-2
+mingw-w64-x86_64-sdl3 3.4.22-1
