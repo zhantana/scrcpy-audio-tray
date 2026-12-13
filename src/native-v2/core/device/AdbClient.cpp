@@ -24,6 +24,14 @@ bool validPort(const QString &text) {
     return ok && port > 0 && port <= 65535;
 }
 
+bool isAdbExecutableName(const QFileInfo &file) {
+#if defined(Q_OS_WIN)
+    return file.fileName().compare(QStringLiteral("adb.exe"), Qt::CaseInsensitive) == 0;
+#else
+    return file.fileName() == QStringLiteral("adb");
+#endif
+}
+
 bool validDnsName(const QString &host) {
     if (host.size() > 253 || host.isEmpty()) return false;
     static const QRegularExpression labelPattern(
@@ -44,8 +52,9 @@ AdbClient::AdbClient(AdbBinaryInfo binary, AdbRunner runner)
         m_error = m_binary.validationError.isEmpty()
             ? QStringLiteral("ADB binary has not been validated")
             : m_binary.validationError;
-    } else if (!file.isAbsolute() || !file.exists() || !file.isFile()) {
-        m_error = QStringLiteral("ADB executable path is not an existing absolute file");
+    } else if (!file.isAbsolute() || !file.exists() || !file.isFile()
+               || !isAdbExecutableName(file)) {
+        m_error = QStringLiteral("ADB executable must be an existing absolute adb binary path");
     }
 }
 
@@ -64,8 +73,9 @@ const AdbBinaryInfo &AdbClient::binaryInfo() const {
 AdbBinaryInfo AdbClient::probe(const QString &executablePath, const AdbRunner &runner) {
     AdbBinaryInfo info;
     const QFileInfo file(executablePath);
-    if (!file.isAbsolute() || !file.exists() || !file.isFile()) {
-        info.validationError = QStringLiteral("ADB path must be an existing absolute executable file");
+    if (!file.isAbsolute() || !file.exists() || !file.isFile()
+        || !isAdbExecutableName(file)) {
+        info.validationError = QStringLiteral("ADB path must be an existing absolute adb executable");
         return info;
     }
 #if defined(Q_OS_WIN)
@@ -83,7 +93,9 @@ AdbBinaryInfo AdbClient::probe(const QString &executablePath, const AdbRunner &r
     AdbCommand command;
     command.executablePath = file.absoluteFilePath();
     command.arguments = {QStringLiteral("--version")};
-    command.processTreePolicy = ProcessTreePolicy::PreservePersistentChildren;
+    // Version probing is a one-shot validation step; never let an unvalidated
+    // candidate executable create persistent descendants.
+    command.processTreePolicy = ProcessTreePolicy::TerminateTree;
     command.timeoutMs = 5000;
     command.maxStdoutBytes = 32 * 1024;
     command.maxStderrBytes = 32 * 1024;
