@@ -10,7 +10,7 @@ The workflow must initialize `third_party/scrcpy` at the superproject's gitlink 
 - Environment: MSYS2 UCRT64.
 - Build tools: GCC, Meson, Ninja and pkgconf from the UCRT64 environment.
 - Runtime/build dependencies: SDL3, FFmpeg and libusb from UCRT64 packages.
-- Configure the upstream Meson build in portable mode and pass a verified prebuilt server path, avoiding an Android SDK dependency in the Windows host job. Because upstream `server/meson.build` prefixes relative `prebuilt_server` values with `../` and resolves them from the submodule's `server/` source directory, the workflow passes `../scrcpy-server-v5.1` to reference the artifact staged at the superproject root.
+- Configure the upstream Meson build in portable mode and pass a verified prebuilt server path, avoiding an Android SDK dependency in the Windows host job. The workflow copies the checksum-verified artifact into the submodule root as an untracked build input, then passes its basename (`scrcpy-server-v5.1`). Upstream `server/meson.build` prefixes relative paths with `../`, which resolves this file from its `server/` source directory to the submodule root. This avoids Windows drive-letter/absolute-path handling and avoids ambiguous relative paths across the superproject/submodule boundary.
 - Keep D3D11VA enabled to exercise the Windows hardware-decoding compilation path.
 - Build a debug configuration because upstream `app/meson.build` only defines its test executables when `buildtype == debug`; run `meson test` there.
 - Build a separate release configuration and run `scrcpy --version` and `scrcpy --help` against the release executable.
