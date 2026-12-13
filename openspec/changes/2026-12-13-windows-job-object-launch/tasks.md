@@ -9,7 +9,7 @@
 - [x] 7. Extend helper to spawn a descendant and expose its PID for regression tests.
 - [x] 8. Test timeout/cancellation kill both parent and descendant; test partial-init cleanup and quoting edge cases.
 - [ ] 9. Run Windows CI and record exact commit, job logs and test results.
-- [ ] 10. Verify the existing v1 and C# v2 trees remain unchanged.
+- [x] 10. Verify this implementation work did not modify the existing v1 and C# v2 trees (GitHub compare evidence recorded below).
 
 ## Implementation checkpoint (2026-12-13)
 
@@ -19,3 +19,9 @@
 - Source and tests are pushed through commit `4807893ba0d63b4fa9667fffdad8eb2be0eaeb1a`. Windows CI is pending; implementation checkboxes 1–8 indicate code/test implementation only, not successful CI validation.
 - Known boundary: Win32 `CreateProcessW` is synchronous and cannot be interrupted while inside the API. The startup deadline is checked immediately after it returns; runtime timeout/cancellation are actively enforced. Job assignment failure terminates the still-suspended process and never resumes it.
 - Task 9 remains open until the CI run containing the complete implementation passes and its logs are recorded. Task 10 remains open pending legacy-tree comparison.
+
+## Protected-tree comparison (2026-12-13)
+
+- Compared the previous recovery checkpoint `c49e713b83196db85759ca1c51296fb83ed91e50` with the current `v2-native-architecture` head using GitHub's compare endpoint.
+- The 22 commits in this work interval changed only OpenSpec files and `src/native-v2/**`. No path under `legacy/**` or `src/PhoneAudioTray/**` was changed.
+- This proves the current implementation workstream left the protected v1 and existing C# v2 source trees untouched. It is not a claim that every archived file is byte-identical to another historical branch such as `v2-rewrite`.
