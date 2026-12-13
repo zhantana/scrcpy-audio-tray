@@ -72,7 +72,8 @@ AdbBinaryResolution AdbBinaryResolver::resolve(
     const QString &configuredPath,
     const QProcessEnvironment &environment,
     const QString &pathCandidate,
-    const AdbRunner &runner) {
+    const AdbRunner &runner,
+    const std::atomic_bool *cancellation) {
     QString resolvedPathCandidate = pathCandidate;
     if (resolvedPathCandidate.isEmpty()) {
         resolvedPathCandidate = QStandardPaths::findExecutable(adbExecutableName());
@@ -83,7 +84,11 @@ AdbBinaryResolution AdbBinaryResolver::resolve(
         buildCandidates(configuredPath, environment, resolvedPathCandidate);
 
     for (const AdbBinaryCandidate &candidate : candidates) {
-        AdbBinaryInfo info = AdbClient::probe(candidate.path, runner);
+        if (cancellation && cancellation->load(std::memory_order_relaxed)) {
+            resolution.binary.validationError = QStringLiteral("ADB resolution cancelled");
+            return resolution;
+        }
+        AdbBinaryInfo info = AdbClient::probe(candidate.path, runner, cancellation);
         if (info.validated) {
             info.source = candidate.source;
             resolution.binary = std::move(info);
