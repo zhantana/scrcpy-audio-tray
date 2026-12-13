@@ -7,5 +7,5 @@
 - [x] 5. Capture scrcpy dependency versions, PE imports and runtime dependency evidence (see audit/scrcpy-baseline-result.md).
 - [x] 6. Compare MINGW64 with UCRT64 results; MINGW64 selected, UCRT64 rejected for the observed loader failure.
 - [x] 7. Record final unified toolchain choice in native-v2 design.
-- [ ] 8. Add an enforced MSYS2 package-version lock/check for repeatable CI builds.
+- [x] 8. Add and enforce MSYS2 package-version locks; validate CRLF-safe parsing, strict mismatch/missing-package failures and both real package-lock gates. See [MSYS2 lock CI evidence](../2026-12-13-msys2-lock-crlf-fix/audit/ci-validation.md).
 - [ ] 9. Complete third-party license, notice and release-packaging review.
