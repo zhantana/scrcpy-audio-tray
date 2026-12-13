@@ -28,3 +28,4 @@
 - CI run [49084801112](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084801112) configured successfully but failed compiling the application target: AdbClient.h includes AdbRunner.h from the sibling core/process directory, which was not on the app target's include path.
 - Added core/device and core/process to the native application target's private include directories (commit `4c2af9ee837943145099cfbe881af8bbe499b85c`). The parser/client test target already had these include directories.
 - The corrected source is awaiting the next Windows CI run; no test-pass claim is made from the failed run.
+- Restricted PreservePersistentChildren to AdbClient instances created from an absolute existing adb executable path. The initial --version probe uses TerminateTree, so an unvalidated candidate cannot leave persistent descendants. Tests stage the helper under the adb.exe basename and verify a non-ADB helper path is rejected.
