@@ -37,3 +37,30 @@ Meson also reported unavailable POSIX functions such as `nrand48`, `jrand48` and
 - A new run must complete before the build is considered successful.
 - No upstream C source was modified.
 - No compile, unit-test, device, or performance result is claimed from these failed attempts.
+
+
+## Third attempt: source and test builds succeeded, smoke launch failed
+
+Run 49077782478 used the staged-server path correction.
+
+Passed:
+- MSYS2 UCRT64 setup;
+- pinned submodule revision check;
+- official server SHA-256 check;
+- Meson debug configuration;
+- debug host-client compilation;
+- upstream debug test step;
+- Meson release configuration;
+- release host-client compilation (84/84 Ninja build steps completed).
+
+Failed:
+- the first release executable smoke invocation returned exit code 127 when called as `build-scrcpy-release/app/scrcpy.exe`.
+- The workflow had not yet captured the executable's dependency resolution or a direct `ls/test -f` check, so the exact cause was not proven from that run.
+
+The next workflow revision adds:
+- explicit executable existence and file listing checks;
+- `ldd` dependency diagnostics;
+- PATH capture;
+- explicit `./build-scrcpy-release/app/scrcpy.exe` invocation.
+
+Therefore the Windows source compilation is now proven for both debug and release configurations, and the upstream debug test command completed successfully; the version/help runtime smoke test remains unverified until the next run.
