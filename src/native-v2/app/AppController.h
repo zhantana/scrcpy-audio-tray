@@ -16,6 +16,8 @@ class AppController final : public QObject {
     Q_PROPERTY(QString discoveryState READ discoveryState NOTIFY discoveryChanged)
     Q_PROPERTY(QString discoveryMessage READ discoveryMessage NOTIFY discoveryChanged)
     Q_PROPERTY(QVariantList discoveredDevices READ discoveredDevices NOTIFY discoveryChanged)
+    Q_PROPERTY(QVariantList discoveredServices READ discoveredServices NOTIFY discoveryChanged)
+    Q_PROPERTY(QString mdnsStatus READ mdnsStatus NOTIFY discoveryChanged)
     Q_PROPERTY(bool discovering READ discovering NOTIFY discoveryChanged)
 
 public:
@@ -28,6 +30,8 @@ public:
     [[nodiscard]] QString discoveryState() const;
     [[nodiscard]] QString discoveryMessage() const;
     [[nodiscard]] QVariantList discoveredDevices() const;
+    [[nodiscard]] QVariantList discoveredServices() const;
+    [[nodiscard]] QString mdnsStatus() const;
     [[nodiscard]] bool discovering() const;
 
     Q_INVOKABLE void refreshDevices();
@@ -44,5 +48,7 @@ private:
     QString m_discoveryState = QStringLiteral("Not scanned");
     QString m_discoveryMessage = QStringLiteral("ADB device discovery has not run yet.");
     QVariantList m_devices;
+    QVariantList m_services;
+    QString m_mdnsStatus = QStringLiteral("Not scanned");
     bool m_discovering = false;
 };
