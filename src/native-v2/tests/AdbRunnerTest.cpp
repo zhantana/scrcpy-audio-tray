@@ -10,6 +10,9 @@
 #include "DeviceIdentity.h"
 
 #include <QCoreApplication>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QThread>
 #include <QtTest>
 
@@ -38,6 +41,21 @@ private:
         path += QStringLiteral(".exe");
 #endif
         return path;
+    }
+
+    QString copyAdbFixture(QTemporaryDir &directory) const {
+        QString path = directory.filePath("adb");
+#if defined(Q_OS_WIN)
+        path += QStringLiteral(".exe");
+#endif
+        if (!QFile::copy(helperPath(), path))
+            return {};
+        return path;
+    }
+
+    bool createFixtureFlag(const QTemporaryDir &directory, const QString &name) const {
+        QFile flag(directory.filePath(name));
+        return flag.open(QIODevice::WriteOnly);
     }
 
     QByteArray normalizeNewlines(QByteArray output) const {
@@ -75,6 +93,85 @@ private slots:
         coordinator.cancel();
         QTRY_VERIFY_WITH_TIMEOUT(!coordinator.isDiscovering(), 5000);
         QCOMPARE(snapshots.count(), 0);
+    }
+
+    void mdnsFailurePreservesSuccessfulDeviceList() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString adbPath = copyAdbFixture(directory);
+        QVERIFY(!adbPath.isEmpty());
+        QVERIFY(createFixtureFlag(directory, QStringLiteral("fail-mdns.flag")));
+
+        AdbDiscoveryCoordinator coordinator(adbPath);
+        QSignalSpy snapshots(&coordinator, &AdbDiscoveryCoordinator::snapshotReady);
+        coordinator.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(snapshots.count() == 1, 10000);
+
+        const auto snapshot =
+            qvariant_cast<AdbDiscoverySnapshot>(snapshots.takeFirst().at(0));
+        QCOMPARE(snapshot.state, AdbDiscoveryState::Ready);
+        QVERIFY(snapshot.deviceListSucceeded);
+        QCOMPARE(snapshot.devices.size(), 4);
+        QVERIFY(!snapshot.mdnsQuerySucceeded);
+        QVERIFY(!snapshot.diagnostics.isEmpty());
+    }
+
+    void deviceListFailureIsNotReportedAsEmptySuccess() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString adbPath = copyAdbFixture(directory);
+        QVERIFY(!adbPath.isEmpty());
+        QVERIFY(createFixtureFlag(directory, QStringLiteral("fail-devices.flag")));
+
+        AdbDiscoveryCoordinator coordinator(adbPath);
+        QSignalSpy snapshots(&coordinator, &AdbDiscoveryCoordinator::snapshotReady);
+        coordinator.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(snapshots.count() == 1, 10000);
+
+        const auto snapshot =
+            qvariant_cast<AdbDiscoverySnapshot>(snapshots.takeFirst().at(0));
+        QCOMPARE(snapshot.state, AdbDiscoveryState::Error);
+        QVERIFY(!snapshot.deviceListSucceeded);
+        QVERIFY(snapshot.devices.isEmpty());
+        QVERIFY(snapshot.error.contains(QStringLiteral("fixture devices failure")));
+    }
+
+    void newerRefreshSupersedesActiveGeneration() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString adbPath = copyAdbFixture(directory);
+        QVERIFY(!adbPath.isEmpty());
+        QVERIFY(createFixtureFlag(directory, QStringLiteral("sleep-devices.flag")));
+
+        AdbDiscoveryCoordinator coordinator(adbPath);
+        QSignalSpy snapshots(&coordinator, &AdbDiscoveryCoordinator::snapshotReady);
+        coordinator.refresh();
+        QTest::qWait(100);
+        coordinator.refresh();
+
+        QTRY_VERIFY_WITH_TIMEOUT(snapshots.count() == 1, 10000);
+        const auto snapshot =
+            qvariant_cast<AdbDiscoverySnapshot>(snapshots.takeFirst().at(0));
+        QCOMPARE(snapshot.generation, quint64(2));
+        QCOMPARE(snapshot.state, AdbDiscoveryState::Ready);
+        QVERIFY(!coordinator.isDiscovering());
+    }
+
+    void coordinatorShutdownCancelsActiveProcess() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString adbPath = copyAdbFixture(directory);
+        QVERIFY(!adbPath.isEmpty());
+        QVERIFY(createFixtureFlag(directory, QStringLiteral("sleep-devices.flag")));
+
+        QElapsedTimer elapsed;
+        elapsed.start();
+        {
+            AdbDiscoveryCoordinator coordinator(adbPath);
+            coordinator.refresh();
+            QTest::qWait(100);
+        }
+        QVERIFY2(elapsed.elapsed() < 3000, "coordinator shutdown did not promptly cancel active ADB work");
     }
 
 
