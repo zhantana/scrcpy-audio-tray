@@ -23,8 +23,6 @@ AdbResult AdbRunner::run(const AdbCommand &command,
 #if defined(Q_OS_WIN)
     return WindowsProcessRunner::run(command, cancellation);
 #else
-AdbResult AdbRunner::run(const AdbCommand &command,
-                         const std::atomic_bool *cancellation) const {
     AdbResult result;
     QElapsedTimer elapsed;
     elapsed.start();
@@ -44,9 +42,8 @@ AdbResult AdbRunner::run(const AdbCommand &command,
     process.setArguments(command.arguments);
     process.setProcessChannelMode(QProcess::SeparateChannels);
     process.setProcessEnvironment(command.environment);
-    if (!command.workingDirectory.isEmpty()) {
+    if (!command.workingDirectory.isEmpty())
         process.setWorkingDirectory(command.workingDirectory);
-    }
 
     process.start();
     if (!process.waitForStarted(command.startupTimeoutMs)) {
@@ -56,39 +53,29 @@ AdbResult AdbRunner::run(const AdbCommand &command,
     }
     result.started = true;
 
-    WindowsJob job;
-    result.processTreeContained = job.attach(process.processId());
-
     const qint64 runStartedAt = elapsed.elapsed();
     bool terminationRequested = false;
-
     while (process.state() != QProcess::NotRunning) {
-        const QByteArray out = process.readAllStandardOutput();
-        const QByteArray err = process.readAllStandardError();
-        appendBounded(result.standardOutput, out, command.maxStdoutBytes,
-                      result.outputTruncated);
-        appendBounded(result.standardError, err, command.maxStderrBytes,
-                      result.outputTruncated);
+        appendBounded(result.standardOutput, process.readAllStandardOutput(),
+                      command.maxStdoutBytes, result.outputTruncated);
+        appendBounded(result.standardError, process.readAllStandardError(),
+                      command.maxStderrBytes, result.outputTruncated);
 
-        if (!terminationRequested && cancellation != nullptr
+        if (!terminationRequested && cancellation
             && cancellation->load(std::memory_order_relaxed)) {
             result.cancelled = true;
             terminationRequested = true;
         }
-        if (!terminationRequested && elapsed.elapsed() - runStartedAt >= command.timeoutMs) {
+        if (!terminationRequested
+            && elapsed.elapsed() - runStartedAt >= command.timeoutMs) {
             result.timedOut = true;
             terminationRequested = true;
         }
-
         if (terminationRequested) {
-            if (result.processTreeContained) {
-                job.terminate();
-            }
             process.kill();
             process.waitForFinished(1000);
             break;
         }
-
         process.waitForReadyRead(10);
     }
 
@@ -96,7 +83,6 @@ AdbResult AdbRunner::run(const AdbCommand &command,
                   command.maxStdoutBytes, result.outputTruncated);
     appendBounded(result.standardError, process.readAllStandardError(),
                   command.maxStderrBytes, result.outputTruncated);
-
     if (process.state() != QProcess::NotRunning) {
         process.kill();
         process.waitForFinished(1000);
@@ -106,11 +92,9 @@ AdbResult AdbRunner::run(const AdbCommand &command,
     result.exitStatus = process.exitStatus();
     if (process.error() != QProcess::UnknownError
         && result.errorString.isEmpty()
-        && process.exitStatus() == QProcess::CrashExit) {
+        && process.exitStatus() == QProcess::CrashExit)
         result.errorString = process.errorString();
-    }
     result.elapsedMs = elapsed.elapsed();
     return result;
-}
 #endif
 }
