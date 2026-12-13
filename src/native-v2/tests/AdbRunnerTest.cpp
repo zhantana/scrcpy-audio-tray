@@ -2,6 +2,7 @@
 #  define NOMINMAX
 #endif
 
+#include "AdbBinaryResolver.h"
 #include "AdbClient.h"
 #include "AdbDeviceParser.h"
 #include "AdbRunner.h"
@@ -104,6 +105,77 @@ private slots:
         QVERIFY(first.physicalKey().isEmpty());
         QVERIFY(second.physicalKey().isEmpty());
         QVERIFY(!first.refersToSamePhysicalDevice(second));
+    }
+
+    void adbResolverBuildsDeterministicCandidateOrder() {
+        QProcessEnvironment environment;
+        environment.insert(QStringLiteral("ANDROID_SDK_ROOT"), QStringLiteral("C:/Android/Sdk"));
+        environment.insert(QStringLiteral("ANDROID_HOME"), QStringLiteral("D:/Android/Sdk"));
+#if defined(Q_OS_WIN)
+        environment.insert(QStringLiteral("LOCALAPPDATA"),
+                            QStringLiteral("C:/Users/Test/AppData/Local"));
+#endif
+        const auto candidates = AdbBinaryResolver::buildCandidates(
+            QStringLiteral("E:/Tools/adb.exe"), environment,
+            QStringLiteral("F:/PlatformTools/adb.exe"));
+
+#if defined(Q_OS_WIN)
+        QCOMPARE(candidates.size(), 5);
+#else
+        QCOMPARE(candidates.size(), 4);
+#endif
+        QCOMPARE(candidates.at(0).source, QStringLiteral("configured"));
+        QCOMPARE(candidates.at(1).source, QStringLiteral("ANDROID_SDK_ROOT"));
+        QCOMPARE(candidates.at(2).source, QStringLiteral("ANDROID_HOME"));
+#if defined(Q_OS_WIN)
+        QCOMPARE(candidates.at(3).source, QStringLiteral("LOCALAPPDATA"));
+        QCOMPARE(candidates.at(4).source, QStringLiteral("PATH"));
+#else
+        QCOMPARE(candidates.at(3).source, QStringLiteral("PATH"));
+#endif
+    }
+
+    void adbResolverDeduplicatesWindowsPathsCaseInsensitively() {
+        QProcessEnvironment environment;
+        const auto candidates = AdbBinaryResolver::buildCandidates(
+            QStringLiteral("C:/Tools/adb.exe"), environment,
+            QStringLiteral("c:/tools/ADB.EXE"));
+#if defined(Q_OS_WIN)
+        QCOMPARE(candidates.size(), 1);
+#else
+        QCOMPARE(candidates.size(), 2);
+#endif
+    }
+
+    void adbResolverPrefersConfiguredValidatedBinary() {
+        QProcessEnvironment environment;
+        const auto resolution = AdbBinaryResolver::resolve(
+            adbFixturePath(), environment, helperPath());
+        QVERIFY2(resolution.found(),
+                 qPrintable(resolution.binary.validationError));
+        QCOMPARE(resolution.binary.source, QStringLiteral("configured"));
+        QCOMPARE(resolution.binary.executablePath, adbFixturePath());
+        QVERIFY(resolution.diagnostics.isEmpty());
+    }
+
+    void adbResolverFallsThroughRejectedCandidate() {
+        QProcessEnvironment environment;
+        const auto resolution = AdbBinaryResolver::resolve(
+            helperPath(), environment, adbFixturePath());
+        QVERIFY2(resolution.found(),
+                 qPrintable(resolution.binary.validationError));
+        QCOMPARE(resolution.binary.source, QStringLiteral("PATH"));
+        QCOMPARE(resolution.diagnostics.size(), 1);
+        QVERIFY(resolution.diagnostics.first().contains(QStringLiteral("configured")));
+    }
+
+    void adbResolverReportsWhenAllCandidatesAreInvalid() {
+        QProcessEnvironment environment;
+        const auto resolution = AdbBinaryResolver::resolve(
+            helperPath(), environment, helperPath());
+        QVERIFY(!resolution.found());
+        QVERIFY(!resolution.binary.validationError.isEmpty());
+        QCOMPARE(resolution.diagnostics.size(), 1);
     }
 
     void adbBinaryProbeValidatesVersionAndPath() {
