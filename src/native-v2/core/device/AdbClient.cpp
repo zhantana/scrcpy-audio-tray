@@ -3,6 +3,7 @@
 #include <QFileInfo>
 #include <QHostAddress>
 #include <QRegularExpression>
+#include <utility>
 
 namespace {
 QRegularExpression versionPattern() {
