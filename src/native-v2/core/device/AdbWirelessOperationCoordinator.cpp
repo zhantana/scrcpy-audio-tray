@@ -33,7 +33,7 @@ public:
 
         if (cancelled()) {
             result.state = AdbWirelessOperationState::Cancelled;
-            result.message = QStringLiteral("Wireless operation cancelled");
+            result.message = QStringLiteral("无线操作已取消");
             clearPairingCode();
             finish();
             return result;
@@ -44,14 +44,14 @@ public:
             {}, AdbRunner{}, request.cancellation.get());
         if (cancelled()) {
             result.state = AdbWirelessOperationState::Cancelled;
-            result.message = QStringLiteral("Wireless operation cancelled");
+            result.message = QStringLiteral("无线操作已取消");
             clearPairingCode();
             finish();
             return result;
         }
         if (!resolution.found()) {
             result.state = AdbWirelessOperationState::Failed;
-            result.message = QStringLiteral("ADB executable is unavailable");
+            result.message = QStringLiteral("未找到可用的 ADB 程序");
             clearPairingCode();
             finish();
             return result;
@@ -69,17 +69,17 @@ public:
 
         if (cancelled() || commandResult.cancelled) {
             result.state = AdbWirelessOperationState::Cancelled;
-            result.message = QStringLiteral("Wireless operation cancelled");
+            result.message = QStringLiteral("无线操作已取消");
         } else if (commandResult.succeeded()) {
             result.state = AdbWirelessOperationState::Succeeded;
             result.message = request.kind == AdbWirelessOperationKind::Pair
-                ? QStringLiteral("Pairing succeeded. Select an advertised service to connect.")
-                : QStringLiteral("ADB connection succeeded. Refreshing device state.");
+                ? QStringLiteral("配对成功。请从已发现的服务中选择一项并手动连接。")
+                : QStringLiteral("ADB 连接成功，正在刷新设备状态。");
         } else {
             result.state = AdbWirelessOperationState::Failed;
             result.message = request.kind == AdbWirelessOperationKind::Pair
-                ? QStringLiteral("ADB pairing failed. Check the pairing endpoint, code and phone prompt.")
-                : QStringLiteral("ADB connection failed. Check the advertised service and phone state.");
+                ? QStringLiteral("ADB 配对失败，请检查配对地址、配对码及手机端提示。")
+                : QStringLiteral("ADB 连接失败，请检查所选服务及手机状态。");
         }
         finish();
         return result;
