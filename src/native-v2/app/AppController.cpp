@@ -19,10 +19,10 @@ AppController::AppController(const QString &adbPath, QObject *parent)
             this, [this](bool discovering) {
         m_discovering = discovering;
         if (discovering) {
-            m_discoveryState = QStringLiteral("Discovering");
-            m_discoveryMessage = QStringLiteral("Searching configured SDK locations and PATH for ADB…");
-        } else if (m_discoveryState == QStringLiteral("Discovering")) {
-            m_discoveryState = QStringLiteral("Not scanned");
+            m_discoveryState = QStringLiteral("正在发现设备");
+            m_discoveryMessage = QStringLiteral("正在 SDK 配置目录和 PATH 中查找 ADB…");
+        } else if (m_discoveryState == QStringLiteral("正在发现设备")) {
+            m_discoveryState = QStringLiteral("尚未扫描");
         }
         emit discoveryChanged();
     });
@@ -32,7 +32,7 @@ AppController::AppController(const QString &adbPath, QObject *parent)
             this, [this](bool active) {
         m_wirelessOperationActive = active;
         if (active)
-            m_wirelessOperationState = QStringLiteral("Running");
+            m_wirelessOperationState = QStringLiteral("正在执行");
         emit discoveryChanged();
     });
     QObject::connect(m_wirelessOperation, &AdbWirelessOperationCoordinator::operationFinished,
@@ -46,17 +46,17 @@ QString AppController::applicationVersion() const {
 }
 
 QString AppController::connectionStatus() const {
-    if (m_discoveryState == QStringLiteral("Error"))
-        return QStringLiteral("ADB unavailable");
-    if (m_discoveryState == QStringLiteral("Ready")) {
-        if (m_devices.isEmpty()) return QStringLiteral("No devices found");
-        return QStringLiteral("%1 device(s) discovered").arg(m_devices.size());
+    if (m_discoveryState == QStringLiteral("错误"))
+        return QStringLiteral("ADB 不可用");
+    if (m_discoveryState == QStringLiteral("就绪")) {
+        if (m_devices.isEmpty()) return QStringLiteral("未发现设备");
+        return QStringLiteral("已发现 %1 台设备").arg(m_devices.size());
     }
-    return QStringLiteral("No device connected");
+    return QStringLiteral("当前没有已连接设备");
 }
 
 QString AppController::sessionStatus() const {
-    return QStringLiteral("No active session");
+    return QStringLiteral("当前没有活动会话");
 }
 
 QString AppController::discoveryState() const {
@@ -97,7 +97,7 @@ QString AppController::wirelessOperationMessage() const {
 
 void AppController::refreshDevices() {
     if (m_wirelessOperationActive) {
-        m_wirelessOperationMessage = QStringLiteral("Wait for the current wireless ADB operation to finish.");
+        m_wirelessOperationMessage = QStringLiteral("请等待当前无线 ADB 操作完成。");
         emit discoveryChanged();
         return;
     }
@@ -110,7 +110,7 @@ void AppController::cancelDiscovery() {
 
 bool AppController::pairWirelessDevice(const QString &endpoint, QString pairingCode) {
     if (m_wirelessOperationActive || m_discovering) {
-        m_wirelessOperationMessage = QStringLiteral("Wait for the current ADB operation to finish.");
+        m_wirelessOperationMessage = QStringLiteral("请等待当前 ADB 操作完成。");
         pairingCode.fill(QChar(0));
         pairingCode.clear();
         emit discoveryChanged();
@@ -118,8 +118,8 @@ bool AppController::pairWirelessDevice(const QString &endpoint, QString pairingC
     }
     if (!AdbClient::isValidEndpoint(endpoint)
         || !AdbClient::isValidPairingCode(pairingCode)) {
-        m_wirelessOperationState = QStringLiteral("Invalid input");
-        m_wirelessOperationMessage = QStringLiteral("Enter a valid pairing host:port and exactly six ASCII digits.");
+        m_wirelessOperationState = QStringLiteral("输入无效");
+        m_wirelessOperationMessage = QStringLiteral("请输入有效的配对地址（主机:端口）和恰好六位 ASCII 数字配对码。");
         pairingCode.fill(QChar(0));
         pairingCode.clear();
         emit discoveryChanged();
@@ -130,8 +130,8 @@ bool AppController::pairWirelessDevice(const QString &endpoint, QString pairingC
     pairingCode.fill(QChar(0));
     pairingCode.clear();
     if (!accepted) {
-        m_wirelessOperationState = QStringLiteral("Busy");
-        m_wirelessOperationMessage = QStringLiteral("Another wireless ADB operation is already running.");
+        m_wirelessOperationState = QStringLiteral("操作忙碌");
+        m_wirelessOperationMessage = QStringLiteral("已有另一项无线 ADB 操作正在执行。");
         emit discoveryChanged();
     }
     return accepted;
@@ -139,12 +139,12 @@ bool AppController::pairWirelessDevice(const QString &endpoint, QString pairingC
 
 bool AppController::connectWirelessService(const QString &endpoint) {
     if (m_wirelessOperationActive || m_discovering) {
-        m_wirelessOperationMessage = QStringLiteral("Wait for device discovery or the current ADB operation to finish.");
+        m_wirelessOperationMessage = QStringLiteral("请等待设备发现或当前 ADB 操作完成。");
         emit discoveryChanged();
         return false;
     }
     if (!m_mdnsQuerySucceeded) {
-        m_wirelessOperationMessage = QStringLiteral("Refresh discovery before connecting to a wireless service.");
+        m_wirelessOperationMessage = QStringLiteral("连接无线服务前，请先刷新设备发现结果。");
         emit discoveryChanged();
         return false;
     }
@@ -160,15 +160,15 @@ bool AppController::connectWirelessService(const QString &endpoint) {
         }
     }
     if (!selectedService || !AdbClient::isValidEndpoint(endpoint)) {
-        m_wirelessOperationMessage = QStringLiteral("Select a current advertised wireless connect service.");
+        m_wirelessOperationMessage = QStringLiteral("请选择当前发现结果中公布的无线连接服务。");
         emit discoveryChanged();
         return false;
     }
 
     const bool accepted = m_wirelessOperation->connectService(endpoint);
     if (!accepted) {
-        m_wirelessOperationState = QStringLiteral("Busy");
-        m_wirelessOperationMessage = QStringLiteral("Another wireless ADB operation is already running.");
+        m_wirelessOperationState = QStringLiteral("操作忙碌");
+        m_wirelessOperationMessage = QStringLiteral("已有另一项无线 ADB 操作正在执行。");
         emit discoveryChanged();
     }
     return accepted;
@@ -212,36 +212,36 @@ void AppController::applyDiscoverySnapshot(const AdbDiscoverySnapshot &snapshot)
     m_services = services;
     if (snapshot.state == AdbDiscoveryState::Ready) {
         if (!snapshot.mdnsQuerySucceeded) {
-            m_mdnsStatus = QStringLiteral("Wireless service query unavailable");
+            m_mdnsStatus = QStringLiteral("无法查询无线调试服务");
         } else if (m_services.isEmpty()) {
-            m_mdnsStatus = QStringLiteral("No advertised wireless debugging services found");
+            m_mdnsStatus = QStringLiteral("未发现已公布的无线调试服务");
         } else {
-            m_mdnsStatus = QStringLiteral("%1 advertised service(s)").arg(m_services.size());
+            m_mdnsStatus = QStringLiteral("已发现 %1 项服务").arg(m_services.size());
         }
     } else if (snapshot.state == AdbDiscoveryState::Error) {
-        m_mdnsStatus = QStringLiteral("Not available until ADB discovery succeeds");
+        m_mdnsStatus = QStringLiteral("ADB 设备发现成功后才可查询");
     } else {
-        m_mdnsStatus = QStringLiteral("Not scanned");
+        m_mdnsStatus = QStringLiteral("尚未扫描");
     }
     switch (snapshot.state) {
     case AdbDiscoveryState::Ready:
-        m_discoveryState = QStringLiteral("Ready");
-        m_discoveryMessage = QStringLiteral("%1 device(s) reported by ADB. No forwarding session is active.")
+        m_discoveryState = QStringLiteral("就绪");
+        m_discoveryMessage = QStringLiteral("ADB 返回 %1 台设备；当前未启动转发会话。")
             .arg(m_devices.size());
         if (!snapshot.diagnostics.isEmpty())
-            m_discoveryMessage += QStringLiteral(" Some optional discovery details could not be read.");
+            m_discoveryMessage += QStringLiteral(" 部分可选发现信息读取失败。");
         break;
     case AdbDiscoveryState::Error:
-        m_discoveryState = QStringLiteral("Error");
-        m_discoveryMessage = snapshot.error;
+        m_discoveryState = QStringLiteral("错误");
+        m_discoveryMessage = QStringLiteral("ADB 设备发现失败，请检查 ADB 安装、设备授权和连接状态。");
         break;
     case AdbDiscoveryState::Cancelled:
-        m_discoveryState = QStringLiteral("Cancelled");
-        m_discoveryMessage = QStringLiteral("Device discovery was cancelled.");
+        m_discoveryState = QStringLiteral("已取消");
+        m_discoveryMessage = QStringLiteral("设备发现已取消。");
         break;
     default:
-        m_discoveryState = QStringLiteral("Not scanned");
-        m_discoveryMessage = QStringLiteral("ADB device discovery has not run yet.");
+        m_discoveryState = QStringLiteral("尚未扫描");
+        m_discoveryMessage = QStringLiteral("尚未执行 ADB 设备发现。");
         break;
     }
     emit discoveryChanged();
@@ -255,15 +255,15 @@ void AppController::applyWirelessOperationResult(
     switch (result.state) {
     case AdbWirelessOperationState::Succeeded:
         m_wirelessOperationState = result.kind == AdbWirelessOperationKind::Pair
-            ? QStringLiteral("Paired")
-            : QStringLiteral("Connected");
+            ? QStringLiteral("配对成功")
+            : QStringLiteral("连接成功");
         break;
     case AdbWirelessOperationState::Cancelled:
-        m_wirelessOperationState = QStringLiteral("Cancelled");
+        m_wirelessOperationState = QStringLiteral("已取消");
         break;
     case AdbWirelessOperationState::Failed:
     default:
-        m_wirelessOperationState = QStringLiteral("Failed");
+        m_wirelessOperationState = QStringLiteral("执行失败");
         break;
     }
 
