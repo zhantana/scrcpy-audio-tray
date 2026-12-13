@@ -46,8 +46,9 @@ int main(int argc, char *argv[]) {
         const DWORD streams[] = {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE};
         for (const DWORD stream : streams) {
             const HANDLE handle = GetStdHandle(stream);
-            if (handle && handle != INVALID_HANDLE_VALUE)
-                SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0);
+            if (!handle || handle == INVALID_HANDLE_VALUE
+                || !SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0))
+                return 5;
         }
 #endif
         qint64 childPid = 0;
