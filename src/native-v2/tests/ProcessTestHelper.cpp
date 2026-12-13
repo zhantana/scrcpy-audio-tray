@@ -69,6 +69,16 @@ int main(int argc, char *argv[]) {
         return 0;
     }
 
+    if (args.size() >= 2 && args.at(1) == QStringLiteral("pair")
+        && hasFixtureFlag(QStringLiteral("sleep-pair.flag"))) {
+        QThread::msleep(2000);
+    }
+
+    if (args.size() >= 2 && args.at(1) == QStringLiteral("connect")
+        && hasFixtureFlag(QStringLiteral("sleep-connect.flag"))) {
+        QThread::msleep(2000);
+    }
+
     if (args.size() >= 2 && (args.at(1) == QStringLiteral("connect")
         || args.at(1) == QStringLiteral("pair")
         || args.at(1) == QStringLiteral("disconnect")
