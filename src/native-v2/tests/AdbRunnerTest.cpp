@@ -1,3 +1,7 @@
+#if defined(_WIN32)
+#  define NOMINMAX
+#endif
+
 #include "AdbRunner.h"
 #include "DeviceIdentity.h"
 
@@ -8,7 +12,6 @@
 #include <atomic>
 #include <thread>
 #if defined(Q_OS_WIN)
-#  define NOMINMAX
 #  include <windows.h>
 #endif
 
@@ -142,6 +145,7 @@ private slots:
 
         const AdbResult result = AdbRunner{}.run(command);
         QVERIFY(result.started);
+        QVERIFY(result.processTreeContained);
         QVERIFY(result.timedOut);
         QVERIFY(!result.succeeded());
     }
@@ -162,6 +166,7 @@ private slots:
         worker.join();
 
         QVERIFY(result.started);
+        QVERIFY(result.processTreeContained);
         QVERIFY(result.cancelled);
         QVERIFY(!result.succeeded());
     }
@@ -204,7 +209,7 @@ private slots:
         std::thread worker([&] {
             result = AdbRunner{}.run(command, &cancellation);
         });
-        QThread::msleep(300);
+        QThread::msleep(500);
         cancellation.store(true, std::memory_order_relaxed);
         worker.join();
 
