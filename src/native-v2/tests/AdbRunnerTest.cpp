@@ -1,6 +1,7 @@
 #include "AdbRunner.h"
 
 #include <QCoreApplication>
+#include <QThread>
 #include <QtTest>
 
 #include <atomic>
@@ -11,8 +12,12 @@ class AdbRunnerTest final : public QObject {
 
 private:
     QString helperPath() const {
-        return QCoreApplication::applicationDirPath()
-            + QStringLiteral("/native-v2-process-helper.exe");
+        QString path = QCoreApplication::applicationDirPath()
+            + QStringLiteral("/native-v2-process-helper");
+#if defined(Q_OS_WIN)
+        path += QStringLiteral(".exe");
+#endif
+        return path;
     }
 
 private slots:
@@ -26,7 +31,9 @@ private slots:
 
         const AdbResult result = AdbRunner{}.run(command);
         QVERIFY2(result.succeeded(), qPrintable(result.errorString));
-        QCOMPARE(result.standardOutput,
+        QByteArray normalizedOutput = result.standardOutput;
+        normalizedOutput.replace("\r\n", "\n");
+        QCOMPARE(normalizedOutput,
                  QByteArray("argument with spaces\n&\nquote\"value\n"));
     }
 
