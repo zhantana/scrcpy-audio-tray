@@ -15,6 +15,7 @@ struct AdbDeviceRecord {
 };
 
 struct AdbMdnsServiceRecord {
+    DeviceIdentity identity;
     QString serviceInstance;
     QString serviceType;
     QString endpoint;
