@@ -7,6 +7,10 @@
 
 #include <atomic>
 #include <thread>
+#if defined(Q_OS_WIN)
+#  define NOMINMAX
+#  include <windows.h>
+#endif
 
 class AdbRunnerTest final : public QObject {
     Q_OBJECT
@@ -147,6 +151,42 @@ private slots:
         QVERIFY(result.cancelled);
         QVERIFY(!result.succeeded());
     }
+
+#if defined(Q_OS_WIN)
+    void cancellationKillsDescendantProcesses() {
+        AdbCommand command;
+        command.executablePath = helperPath();
+        command.arguments = {QStringLiteral("--spawn-child")};
+        command.timeoutMs = 10000;
+
+        std::atomic_bool cancellation{false};
+        AdbResult result;
+        std::thread worker([&] {
+            result = AdbRunner{}.run(command, &cancellation);
+        });
+        QThread::msleep(300);
+        cancellation.store(true, std::memory_order_relaxed);
+        worker.join();
+
+        QVERIFY(result.started);
+        QVERIFY(result.cancelled);
+        bool pidOk = false;
+        const qint64 childPid = QString::fromUtf8(result.standardOutput).trimmed()
+                                    .toLongLong(&pidOk);
+        QVERIFY(pidOk);
+        QVERIFY(childPid > 0);
+
+        HANDLE child = OpenProcess(SYNCHRONIZE, FALSE,
+                                   static_cast<DWORD>(childPid));
+        if (child) {
+            const DWORD wait = WaitForSingleObject(child, 3000);
+            CloseHandle(child);
+            QCOMPARE(wait, static_cast<DWORD>(WAIT_OBJECT_0));
+        } else {
+            QCOMPARE(GetLastError(), static_cast<DWORD>(ERROR_INVALID_PARAMETER));
+        }
+    }
+#endif
 };
 
 QTEST_GUILESS_MAIN(AdbRunnerTest)
