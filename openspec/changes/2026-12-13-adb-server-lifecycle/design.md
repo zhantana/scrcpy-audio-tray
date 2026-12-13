@@ -35,3 +35,7 @@ The runner continues to use separate stdout/stderr pipes and concurrent readers.
 - ADB server launch details vary by platform-tools version; pin and test the exact binary.
 - A detached child may inherit standard handles unless ADB explicitly clears inheritance. This can keep output pipes open. The real-ADB integration test is a release gate.
 - A preserve policy weakens process-tree cleanup by design; misuse outside the ADB adapter is a correctness defect.
+
+## Pipe-inheritance regression finding
+
+The first preserve-policy CI fixture timed out because its detached child retained the captured stdout/stderr handles. The runner waited for EOF, as designed. The helper now clears the inherit flag on its standard handles before spawning the detached child, mirroring the official Windows ADB server launcher. This keeps the test focused on process lifetime policy while preserving the requirement that the real pinned ADB binary must prove its server does not retain invocation pipes.
