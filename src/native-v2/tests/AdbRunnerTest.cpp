@@ -16,6 +16,7 @@
 #include <QTemporaryDir>
 #include <QElapsedTimer>
 #include <QThread>
+#include <QMetaMethod>
 #include <QtTest>
 
 #include <atomic>
@@ -797,12 +798,27 @@ int main(int argc, char *argv[]) {
     QCoreApplication application(argc, argv);
     std::fputs("[test-main] QCoreApplication constructed\\n", stderr);
     std::fflush(stderr);
-    AdbRunnerTest testObject;
-    std::fputs("[test-main] entering QTest::qExec\\n", stderr);
+    int failures = 0;
+    const QMetaObject *metaObject = &AdbRunnerTest::staticMetaObject;
+    for (int index = metaObject->methodOffset(); index < metaObject->methodCount(); ++index) {
+        const QMetaMethod method = metaObject->method(index);
+        if (method.methodType() != QMetaMethod::Slot)
+            continue;
+        const QByteArray functionName = method.name();
+        if (functionName == "init" || functionName == "cleanup")
+            continue;
+        AdbRunnerTest testObject;
+        char verbosity[] = "-v2";
+        char *testArguments[] = { argv[0], verbosity, const_cast<char *>(functionName.constData()) };
+        std::fprintf(stderr, "[test-isolated] running %s\\n", functionName.constData());
+        std::fflush(stderr);
+        const int result = QTest::qExec(&testObject, 3, testArguments);
+        std::fprintf(stderr, "[test-isolated] %s returned %d\\n", functionName.constData(), result);
+        std::fflush(stderr);
+        failures += result;
+    }
+    std::fprintf(stderr, "[test-main] isolated test failure count %d\\n", failures);
     std::fflush(stderr);
-    const int result = QTest::qExec(&testObject, argc, argv);
-    std::fprintf(stderr, "[test-main] QTest::qExec returned %d\\n", result);
-    std::fflush(stderr);
-    return result;
+    return failures == 0 ? 0 : 1;
 }
 #include "AdbRunnerTest.moc"
