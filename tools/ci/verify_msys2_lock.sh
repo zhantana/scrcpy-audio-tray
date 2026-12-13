@@ -10,7 +10,7 @@ fi
 failed=0
 while read -r package expected _; do
     [[ -z "${package:-}" ]] && continue
-    case "$package" in \\#*) continue ;; esac
+    case "$package" in [#]*) continue ;; esac
     if ! actual_line="$(pacman -Q "$package" 2>/dev/null)"; then
         echo "MISSING: $package (expected $expected)" >&2
         failed=1
