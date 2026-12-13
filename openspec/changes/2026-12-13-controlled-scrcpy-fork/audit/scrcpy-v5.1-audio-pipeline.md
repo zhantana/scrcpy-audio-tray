@@ -112,7 +112,17 @@ No benchmark values are claimed in this report.
 
 Each candidate must have its own OpenSpec proposal/design/tasks, compatibility tests, rollback plan, and measured acceptance criteria before source modification.
 
-## 6. Build-system and test-suite observations
+## 6. Host embedding boundary observations
+
+- `app/src/scrcpy.h` exposes only `scrcpy(struct scrcpy_options *)` and an exit-code enum; it does not expose a create/start/stop/join session object or a public media-frame callback API.
+- `app/src/scrcpy.c` initializes SDL events, installs `atexit(SDL_Quit)`, creates an SDL event loop, and in non-debug builds stores the main scrcpy state in a static singleton. This is suitable for the upstream CLI lifecycle but is not a safe reusable Qt engine API.
+- The decoder pipeline already supports custom frame sinks through `sc_frame_source_add_sink()`. Video frames are currently delivered to `s->screen.frame_sink`; audio frames are delivered to `s->audio_player.frame_sink`. This provides a clear seam for an application-owned frame sink and audio-output adapter.
+- The video decoder and audio decoder run on worker threads. Any Qt integration must use explicit AVFrame reference ownership and a bounded handoff queue; it must not invoke Qt/QML rendering APIs directly from decoder threads.
+- Audio demuxer initialization currently sets `set_recv_date=false`, so the audio decoder path does not request receive-date propagation in the same way as buffered video. Packet PTS and an independent capture/loopback measurement are therefore important for audio timing diagnostics.
+
+These observations are the basis for the separate `2026-12-13-scrcpy-host-engine-bridge` OpenSpec change.
+
+## 7. Build-system and test-suite observations
 
 - The host client is built as C11 using Meson/Ninja (`meson.build`, `app/meson.build`). It depends on FFmpeg libraries (`libavformat`, `libavcodec`, `libavutil`, `libswresample`) and SDL3; Windows builds additionally include the D3D11VA interop path when enabled.
 - The Android server is a separate Gradle Android application module (`server/build.gradle`) invoked by the root Meson build through `server/meson.build` and `server/scripts/build-wrapper.sh`. The v5.1 server module uses Android Gradle Plugin 9.5.3, compile SDK 37, min SDK 21, and versionName 5.1.
@@ -122,7 +132,7 @@ Each candidate must have its own OpenSpec proposal/design/tasks, compatibility t
 
 These findings mean the scrcpy host engine is not currently a CMake-native library. Integrating it into the planned Qt/CMake application will require an explicit build boundary decision: either maintain a separately built Meson host component with a stable IPC/API boundary, or maintain a carefully controlled CMake integration of upstream C sources and their dependency graph. Do not assume either option is already validated.
 
-## 7. Scope and limitations
+## 8. Scope and limitations
 
 Reviewed source files include the Android audio capture/encoder classes and host demuxer/audio regulator/player listed above. This audit does not yet constitute a complete review of socket creation/tunnel setup, every dependency's redistribution terms, Windows-specific packaging, or the full video pipeline.
 
