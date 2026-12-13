@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include <QByteArray>
 #include <QTextStream>
+#include <QProcess>
 #include <QThread>
 
 #include <cstdio>
@@ -29,6 +30,20 @@ int main(int argc, char *argv[]) {
         fflush(stdout);
         fwrite(err.constData(), 1, static_cast<size_t>(err.size()), stderr);
         fflush(stderr);
+        return 0;
+    }
+
+
+    if (args.size() >= 2 && args.at(1) == QStringLiteral("--spawn-child")) {
+        qint64 childPid = 0;
+        const bool started = QProcess::startDetached(
+            QCoreApplication::applicationFilePath(),
+            {QStringLiteral("--sleep-ms"), QStringLiteral("60000")},
+            QString(), &childPid);
+        if (!started) return 4;
+        QTextStream out(stdout);
+        out << childPid << Qt::endl;
+        QThread::msleep(60000);
         return 0;
     }
 
