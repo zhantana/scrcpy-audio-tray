@@ -36,5 +36,5 @@
 - Windows CI run [49084256146](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084256146) checked out helper commit `4a74657eda706999bc390c15662bbee6bd8e3466` and completed successfully.
 - The build completed all 51 Ninja steps; CTest passed `1/1` in 1.95 seconds; QML offscreen smoke and evidence upload also succeeded.
 - The fixture's persistent descendant survived the client timeout and was explicitly terminated by the test. Default TerminateTree timeout/cancellation descendant tests passed in the same test executable.
-- Evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084256146/artifacts/16664013913).
+- Evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084256146/artifacts/16664075314).
 - Later fixture-hardening commits add explicit failure when handle isolation cannot be set, reduce the fixture lifetime, and add a 20-second CTest timeout. Run 49084397838 validates the strict handle-isolation check; its result is still pending.
