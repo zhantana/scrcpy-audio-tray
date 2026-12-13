@@ -30,7 +30,7 @@ The UI must never own ADB processes, sockets, codec objects, or session state. T
 
 - Language: C++20 baseline; enable C++23 selectively after compiler/Qt compatibility checks.
 - UI: Qt 6. Qt Quick/QML is preferred for a polished modern interface; C++ owns view models and services. Avoid embedding business logic in QML.
-- Build: CMake + Ninja for the application, Meson for the pinned upstream scrcpy host; Windows compiler/runtime is gated on CI. MSYS2 MINGW64 is the leading candidate because it is the upstream-documented scrcpy Windows environment and the Qt 6.12.1 Quick smoke test passes there. UCRT64 compiles scrcpy but its release executable fails Windows loading with STATUS_ENTRYPOINT_NOT_FOUND; do not select UCRT64 unless that import issue is resolved. MINGW64 scrcpy runtime validation is still pending.
+- Build: CMake + Ninja for the application, Meson for the pinned upstream scrcpy host. Selected Windows toolchain: MSYS2 MINGW64, GCC 16.2.0, Qt 6.12.1, CMake 4.5.1, Ninja 1.13.2, Meson 1.12.1. The pinned scrcpy v5.1 host build, 13 upstream tests, and native Windows version/help smoke all pass under MINGW64. UCRT64 is not selected because its scrcpy release executable failed native Windows loading with STATUS_ENTRYPOINT_NOT_FOUND.
 - Media: pinned FFmpeg libraries for demux/decode where required; WASAPI for Windows audio output; hardware decode through supported platform APIs when measurable and stable; SDL may be retained where it materially reduces input/window integration work.
 - Android: Java server based on the pinned scrcpy server source; no persistent Android app installation.
 - Device transport: adb executable and per-device serial targeting; dedicated ADB command runner with bounded timeouts and cancellation.
@@ -41,8 +41,9 @@ The UI must never own ADB processes, sockets, codec objects, or session state. T
 ## 3. Toolchain validation status
 
 - Qt Quick C++20/CMake/QML offscreen smoke passed under both UCRT64 and MINGW64 with Qt 6.12.1, GCC 16.2.0, CMake 4.5.1 and Ninja 1.13.2.
-- The untouched scrcpy v5.1 host compiles under UCRT64 and all 13 upstream tests pass, but the release executable fails to start with NTSTATUS 0xC0000139.
-- The MINGW64 scrcpy build/runtime workflow is in progress. Final selection remains gated on MINGW64 debug tests and native Windows version/help execution, plus license and packaging review.
+- The untouched scrcpy v5.1 host compiles under MINGW64, all 13 upstream tests pass, and native Windows version/help smoke checks pass (CI run 49079551636).
+- UCRT64 compiled the host and passed 13 tests but failed native Windows loading with NTSTATUS 0xC0000139; it is not the selected runtime.
+- MINGW64 is selected for the native v2 implementation. Package locking, third-party license/notice compliance, and release packaging remain required before distribution.
 
 ## 4. Module boundaries
 
