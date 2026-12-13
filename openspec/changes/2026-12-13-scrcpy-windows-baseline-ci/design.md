@@ -12,7 +12,8 @@ The workflow must initialize `third_party/scrcpy` at the superproject's gitlink 
 - Runtime/build dependencies: SDL3, FFmpeg and libusb from UCRT64 packages.
 - Configure the upstream Meson build in portable mode and pass a verified prebuilt server path, avoiding an Android SDK dependency in the Windows host job.
 - Keep D3D11VA enabled to exercise the Windows hardware-decoding compilation path.
-- Run `meson test`, `scrcpy --version`, and `scrcpy --help`.
+- Build a debug configuration because upstream `app/meson.build` only defines its test executables when `buildtype == debug`; run `meson test` there.
+- Build a separate release configuration and run `scrcpy --version` and `scrcpy --help` against the release executable.
 
 ## Server artifact integrity
 
