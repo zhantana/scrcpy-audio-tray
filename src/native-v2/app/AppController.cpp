@@ -92,6 +92,11 @@ QString AppController::wirelessOperationMessage() const {
 }
 
 void AppController::refreshDevices() {
+    if (m_wirelessOperationActive) {
+        m_wirelessOperationMessage = QStringLiteral("Wait for the current wireless ADB operation to finish.");
+        emit discoveryChanged();
+        return;
+    }
     m_discovery->refresh();
 }
 
