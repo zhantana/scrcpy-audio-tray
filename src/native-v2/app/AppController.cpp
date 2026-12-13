@@ -188,12 +188,12 @@ void AppController::applyDiscoverySnapshot(const AdbDiscoverySnapshot &snapshot)
         case TransportKind::Usb: transport = QStringLiteral("USB"); break;
         case TransportKind::Tcp: transport = QStringLiteral("Wi-Fi / TCP"); break;
         case TransportKind::Mdns: transport = QStringLiteral("mDNS"); break;
-        default: transport = QStringLiteral("Unknown"); break;
+        default: transport = QStringLiteral("未知"); break;
         }
         QVariantMap item;
         item.insert(QStringLiteral("serial"), record.identity.serial);
         item.insert(QStringLiteral("model"), record.identity.model.isEmpty()
-            ? QStringLiteral("Android device") : record.identity.model);
+            ? QStringLiteral("Android 设备") : record.identity.model);
         item.insert(QStringLiteral("state"), record.state);
         item.insert(QStringLiteral("transport"), transport);
         item.insert(QStringLiteral("transportId"), record.identity.transportId);
