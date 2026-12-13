@@ -8,6 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(CTest)
 
+if(WIN32)
+    add_compile_definitions(_WIN32_WINNT=0x0A00 WINVER=0x0A00)
+endif()
+
 find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2 Test)
 
 qt_standard_project_setup(REQUIRES 6.12)
@@ -18,6 +22,12 @@ qt_add_executable(phone-audio-tray-native
     app/AppController.h
     core/device/DeviceIdentity.cpp
     core/device/DeviceIdentity.h
+    core/process/AdbRunner.cpp
+    core/process/AdbRunner.h
+    core/process/AdbCommand.h
+    core/process/AdbResult.h
+    core/process/WindowsProcessRunner.cpp
+    core/process/WindowsProcessRunner.h
 )
 
 qt_add_qml_module(phone-audio-tray-native
