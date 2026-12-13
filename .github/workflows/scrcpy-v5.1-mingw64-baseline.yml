@@ -11,6 +11,7 @@ on:
       - "third_party/patches/scrcpy/**"
       - "ci/msys2/mingw64-scrcpy-packages.lock"
       - "tools/ci/verify_msys2_lock.sh"
+      - "tools/ci/test_verify_msys2_lock.sh"
       - "openspec/changes/2026-12-13-mingw64-toolchain-validation/**"
   pull_request:
     branches:
@@ -94,6 +95,7 @@ jobs:
           pkg-config --modversion sdl3 > ci-evidence/sdl3-version.txt
           pkg-config --modversion libavcodec > ci-evidence/libavcodec-version.txt
           pacman -Q > ci-evidence/msys2-packages.txt
+          bash tools/ci/test_verify_msys2_lock.sh
           bash tools/ci/verify_msys2_lock.sh ci/msys2/mingw64-scrcpy-packages.lock > ci-evidence/package-lock-verification.txt
 
       - name: Configure upstream debug build (includes assertions and tests)
