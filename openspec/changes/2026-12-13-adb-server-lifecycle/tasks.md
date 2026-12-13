@@ -21,3 +21,10 @@
 - Code/test implementation is pushed through commit `bf3733acc782fc726267b3d599278f004d369600`. Windows CI is pending. Task 8 remains open; task 9 remains a later integration gate against the pinned real ADB binary because its stdout/stderr handle behavior must be verified.
 
 - Added the cancellation counterpart in commit `404ff57b14008b66cbfb20013f65f08a4da0aab0`; CI run 49084102296 is pending.
+
+## First Windows CI result and fixture correction (2026-12-13)
+
+- CI run [49083985827](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49083985827), source commit `bf3733acc782fc726267b3d599278f004d369600`, compiled successfully but CTest failed after 61.18 seconds.
+- The preserve-child fixture's detached descendant retained the parent's captured stdout/stderr pipe handles. The runner correctly waited for EOF rather than discarding output or using an arbitrary drain timeout; the test fixture therefore did not model the ADB server's handle-isolation behavior.
+- Corrected the helper to clear the inherit flag on its standard handles before creating the detached persistent child, matching the Windows ADB server launcher behavior. Fix commits: `28cf30ed00554bdc1268d5c9836af0564340829b` and `4a74657eda706999bc390c15662bbee6bd8e3466`.
+- Latest validation run [49084256146](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49084256146) is pending. Task 8 remains open until the corrected timeout and cancellation tests pass.
