@@ -9,3 +9,11 @@
 - [x] 7. Add MINGW64 CI build/test/QML smoke workflow with package-lock enforcement.
 - [ ] 8. Verify legacy v1/v2 files remain unchanged against the baseline audit.
 - [ ] 9. Record CI evidence and update this task list after process-runner tests pass.
+
+
+## Process-runner CI checkpoint (2026-12-13)
+
+- CI run `49082403482` checked out commit `f8c08e4139e29aec6f3b117de635a49683a82b08`; CMake configure and toolchain lock verification succeeded.
+- The build stopped while compiling `ProcessTestHelper.cpp`: `QCoreApplication: No such file or directory`. The helper target used Qt Core APIs but did not link `Qt6::Core`, so CMake did not propagate the Qt include directories.
+- Corrected `src/native-v2/tests/CMakeLists.txt` by linking `native-v2-process-helper` privately to `Qt6::Core` (commit `f4bdc11d5e52246d87c36ad47fddeafca96f89cf`).
+- This is a build-system dependency correction, not evidence that AdbRunner tests pass. Tasks 4–6 and 9 remain open until a CI run containing this fix builds and executes the tests successfully.
