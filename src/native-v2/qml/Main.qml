@@ -96,19 +96,17 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
                     text: "◈  总览"
-                    checkable: true
-                    checked: window.selectedSection === "overview"
                     onClicked: {
                         window.selectedSection = "overview"
                         overviewFlick.contentY = 0
                     }
                     background: Rectangle {
                         radius: 9
-                        color: parent.checked ? "#17313A" : "transparent"
+                        color: window.selectedSection === "overview" ? "#17313A" : "transparent"
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        color: window.selectedSection === "overview" ? "#E5F7FA" : "#A8B5C5"
                         font.pixelSize: 13
                         verticalAlignment: Text.AlignVCenter
                         leftPadding: 12
@@ -118,19 +116,17 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
                     text: "设备"
-                    checkable: true
-                    checked: window.selectedSection === "devices"
                     onClicked: {
                         window.selectedSection = "devices"
                         overviewFlick.contentY = devicePanel.mapToItem(overviewColumn, 0, 0).y
                     }
                     background: Rectangle {
                         radius: 9
-                        color: parent.checked ? "#17313A" : "transparent"
+                        color: window.selectedSection === "devices" ? "#17313A" : "transparent"
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        color: window.selectedSection === "devices" ? "#E5F7FA" : "#A8B5C5"
                         font.pixelSize: 13
                         verticalAlignment: Text.AlignVCenter
                         leftPadding: 12
@@ -140,19 +136,17 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
                     text: "音频"
-                    checkable: true
-                    checked: window.selectedSection === "audio"
                     onClicked: {
                         window.selectedSection = "audio"
                         overviewFlick.contentY = sessionPanel.mapToItem(overviewColumn, 0, 0).y
                     }
                     background: Rectangle {
                         radius: 9
-                        color: parent.checked ? "#17313A" : "transparent"
+                        color: window.selectedSection === "audio" ? "#17313A" : "transparent"
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        color: window.selectedSection === "audio" ? "#E5F7FA" : "#A8B5C5"
                         font.pixelSize: 13
                         verticalAlignment: Text.AlignVCenter
                         leftPadding: 12
@@ -162,19 +156,17 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
                     text: "设置"
-                    checkable: true
-                    checked: window.selectedSection === "settings"
                     onClicked: {
                         window.selectedSection = "settings"
                         overviewFlick.contentY = settingsNotice.y
                     }
                     background: Rectangle {
                         radius: 9
-                        color: parent.checked ? "#17313A" : "transparent"
+                        color: window.selectedSection === "settings" ? "#17313A" : "transparent"
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        color: window.selectedSection === "settings" ? "#E5F7FA" : "#A8B5C5"
                         font.pixelSize: 13
                         verticalAlignment: Text.AlignVCenter
                         leftPadding: 12
