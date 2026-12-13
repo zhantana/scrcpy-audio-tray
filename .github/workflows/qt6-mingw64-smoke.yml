@@ -6,13 +6,13 @@ on:
     branches:
       - v2-native-architecture
     paths:
-      - "experiments/qt6-mingw64-smoke/**"
+      - "experiments/qt6-ucrt64-smoke/**"
       - ".github/workflows/qt6-mingw64-smoke.yml"
   pull_request:
     branches:
       - v2-native-architecture
     paths:
-      - "experiments/qt6-mingw64-smoke/**"
+      - "experiments/qt6-ucrt64-smoke/**"
       - ".github/workflows/qt6-mingw64-smoke.yml"
 
 permissions:
@@ -52,7 +52,7 @@ jobs:
       - name: Configure Qt Quick CMake project
         shell: msys2 {0}
         run: |
-          cmake -S experiments/qt6-mingw64-smoke -B build-qt6-smoke -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S experiments/qt6-ucrt64-smoke -B build-qt6-smoke -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build Qt Quick smoke project
         shell: msys2 {0}
@@ -67,7 +67,7 @@ jobs:
           export QT_PLUGIN_PATH=/mingw64/share/qt6/plugins
           export QT_QPA_PLATFORM_PLUGIN_PATH=/mingw64/share/qt6/plugins/platforms
           export QML_IMPORT_PATH=/mingw64/share/qt6/qml
-          ./build-qt6-smoke/qt6-mingw64-smoke.exe --smoke-test
+          ./build-qt6-smoke/qt6-ucrt64-smoke.exe --smoke-test
 
       - name: Upload toolchain evidence
         if: always()
