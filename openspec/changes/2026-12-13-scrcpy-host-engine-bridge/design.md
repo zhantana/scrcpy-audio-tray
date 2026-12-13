@@ -49,8 +49,10 @@ No Qt object, QObject, QML engine, STL container, or C++ exception may cross the
 - Reuse the upstream decoder and frame-source/frame-sink pipeline.
 - Add an application-owned sink that retains an AVFrame reference and publishes it into a bounded queue.
 - Queue capacity and overflow policy are configurable and measured; default policy favors freshness (drop stale queued frames) rather than blocking the decoder/UI.
-- The render thread consumes frames and uploads or imports them into the Qt rendering path.
-- Hardware-frame interop (D3D11VA texture sharing) is a later optimization; the first functional implementation may use a safe copy path.
+- The first functional Qt presentation path uses software-decoded AVFrames, converts to a Qt-compatible RGBA image, and uploads through the Qt Quick render thread. This is a correctness-first path, not a claimed performance optimum.
+- The upstream D3D11VA path is coupled to an SDL D3D11 renderer and produces NV12 texture-array surfaces. Qt 6.12's documented QSGD3D11Texture::fromNative() currently supports 2D RGBA textures only, so those NV12 frames cannot be wrapped directly.
+- A later hardware path must add a GPU NV12-to-BGRA/RGBA conversion stage, then wrap the resulting 2D D3D11 texture on the Qt scene-graph render thread. Keep the SDL D3D11 path for the untouched upstream CLI baseline and rollback.
+- Detailed source/API findings are recorded in `openspec/changes/2026-12-13-controlled-scrcpy-fork/audit/scrcpy-v5.1-qt-rendering-interop.md`.
 - Frame metadata includes PTS, dimensions, pixel format, color metadata and rotation/orientation information where available.
 
 ## Audio path
