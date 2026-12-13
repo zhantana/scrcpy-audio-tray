@@ -1,29 +1,28 @@
 #include "AdbRunner.h"
-#include "WindowsJob.h"
+#include "WindowsProcessRunner.h"
 
+#if !defined(Q_OS_WIN)
 #include <QElapsedTimer>
 #include <QProcess>
-
 #include <algorithm>
 
 namespace {
 void appendBounded(QByteArray &destination, const QByteArray &chunk,
                    qsizetype limit, bool &truncated) {
-    if (chunk.isEmpty()) {
-        return;
-    }
-
+    if (chunk.isEmpty()) return;
     const qsizetype available = std::max<qsizetype>(0, limit - destination.size());
     const qsizetype accepted = std::min(available, chunk.size());
-    if (accepted > 0) {
-        destination.append(chunk.constData(), accepted);
-    }
-    if (accepted < chunk.size()) {
-        truncated = true;
-    }
+    if (accepted > 0) destination.append(chunk.constData(), accepted);
+    if (accepted < chunk.size()) truncated = true;
 }
 }
+#endif
 
+AdbResult AdbRunner::run(const AdbCommand &command,
+                         const std::atomic_bool *cancellation) const {
+#if defined(Q_OS_WIN)
+    return WindowsProcessRunner::run(command, cancellation);
+#else
 AdbResult AdbRunner::run(const AdbCommand &command,
                          const std::atomic_bool *cancellation) const {
     AdbResult result;
@@ -112,4 +111,6 @@ AdbResult AdbRunner::run(const AdbCommand &command,
     }
     result.elapsedMs = elapsed.elapsed();
     return result;
+}
+#endif
 }
