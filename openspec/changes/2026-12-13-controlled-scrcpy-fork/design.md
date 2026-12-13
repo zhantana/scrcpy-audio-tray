@@ -46,3 +46,24 @@ Before distributing binaries, inventory the license for each compiled/linked com
 - Keep local patches minimal and independently reviewable.
 - Do not include credentials, device identifiers or private logs in upstream issue reports.
 - Define an owner and update cadence for every long-lived patch.
+
+
+## Selected source layout (2026-12-13)
+
+Select a pinned Git submodule at `third_party/scrcpy`, pointing directly to the official Genymobile/scrcpy repository at the immutable v5.1 commit `3d624f8bab1295f3e8afc104296024128f62189a`.
+
+Rationale:
+- preserves exact upstream ancestry and allows a clean upstream diff;
+- avoids maintaining a copied, incomplete source snapshot;
+- records the exact source revision in the superproject Git tree;
+- allows local modifications to be represented as a small, reviewable patch series in this repository;
+- leaves the official repository untouched.
+
+The submodule is source-only; the application build must not blindly build the entire upstream CLI as the production application. The in-process engine extraction is governed by the separate `2026-12-13-scrcpy-host-engine-bridge` change.
+
+Local patch policy:
+- store patch files under `third_party/patches/scrcpy/`, ordered and named;
+- maintain a manifest recording upstream commit, patch SHA-256, affected files and OpenSpec change;
+- apply patches in a reproducible script/worktree, never by editing the submodule checkout without a corresponding patch;
+- keep the upstream submodule checkout clean;
+- update the pinned commit only through an explicit reviewed OpenSpec change.
