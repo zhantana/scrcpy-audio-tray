@@ -21,7 +21,7 @@
 - [ ] 1.6 Add versioned configuration store, atomic writes and migration tests.
 
 ## Phase 2 — Device and session core
-- [ ] 2.1 Implement asynchronous ADB runner with cancellation, timeout and explicit serial targeting.
+- [x] 2.1 Implement asynchronous ADB execution orchestration with cancellation, timeout and explicit serial targeting (AdbRunner runs on the owned discovery worker thread; cancellation propagates through resolver/client; Windows CI run 49087015287 passed).
 - [ ] 2.2 Implement USB/Wi-Fi/mDNS discovery, pairing, aliases and deduplication.
 - [ ] 2.3 Implement per-device session state machine and deterministic teardown.
 - [ ] 2.4 Implement reconnect, transport preference and manual-selection precedence.
@@ -62,3 +62,11 @@
 - [ ] 6.5 Release native v2 as opt-in preview.
 - [ ] 6.6 Promote native backend only after acceptance; retain external scrcpy fallback for one stable release.
 - [ ] 6.7 Archive this change and merge accepted capability specs into `openspec/specs/`.
+
+### Phase 2.1 completion evidence (2026-12-13)
+
+- The low-level AdbRunner remains a blocking, cancellable process primitive; the application-facing asynchronous boundary is the dedicated QThread-based AdbDiscoveryCoordinator. No subprocess work is performed on the GUI thread.
+- AdbClient supports cancellation on probes and commands, including explicit-serial `getState`.
+- Generation IDs suppress stale discovery results; refresh supersedes active work and coalesces pending work; shutdown cancels and joins the owned worker thread.
+- Windows CI: [run 49087015287](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087015287), source `812fe8f49b5312d1e3ec2d84a9f3e35e7b0e5ba3`, CTest 1/1 passed, QML offscreen smoke passed.
+- This does not complete Phase 2.2: pairing workflows, aliases and manual transport preference are not implemented.
