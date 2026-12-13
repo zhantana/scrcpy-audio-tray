@@ -14,6 +14,7 @@ public:
 
     AdbDiscoverySnapshot discover(
         quint64 generation,
+        const QString &configuredPath,
         const std::shared_ptr<std::atomic_bool> &cancellation) const {
         AdbDiscoverySnapshot snapshot;
         snapshot.generation = generation;
@@ -34,7 +35,7 @@ public:
         }
 
         const AdbBinaryResolution resolution = AdbBinaryResolver::resolve(
-            {}, QProcessEnvironment::systemEnvironment(), {}, AdbRunner{}, cancellation.get());
+            configuredPath, QProcessEnvironment::systemEnvironment(), {}, AdbRunner{}, cancellation.get());
         snapshot.diagnostics.append(resolution.diagnostics);
         if (cancelled()) {
             snapshot.state = AdbDiscoveryState::Cancelled;
@@ -115,9 +116,11 @@ signals:
     void finished(const AdbDiscoverySnapshot &snapshot);
 };
 
-AdbDiscoveryCoordinator::AdbDiscoveryCoordinator(QObject *parent)
+AdbDiscoveryCoordinator::AdbDiscoveryCoordinator(
+    const QString &configuredPath, QObject *parent)
     : QObject(parent),
-      m_worker(new AdbDiscoveryWorker) {
+      m_worker(new AdbDiscoveryWorker),
+      m_configuredPath(configuredPath) {
     qRegisterMetaType<AdbDiscoverySnapshot>();
     m_worker->moveToThread(&m_thread);
     connect(&m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
@@ -177,9 +180,10 @@ void AdbDiscoveryCoordinator::startRequest(const Request &request) {
     m_active = true;
     m_activeCancellation = request.cancellation;
     AdbDiscoveryWorker *worker = m_worker;
-    QMetaObject::invokeMethod(worker, [worker, request] {
+    const QString configuredPath = m_configuredPath;
+    QMetaObject::invokeMethod(worker, [worker, request, configuredPath] {
         const AdbDiscoverySnapshot snapshot =
-            worker->discover(request.generation, request.cancellation);
+            worker->discover(request.generation, configuredPath, request.cancellation);
         emit worker->finished(snapshot);
     }, Qt::QueuedConnection);
 }
