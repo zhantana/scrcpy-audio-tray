@@ -7,5 +7,5 @@
 - [x] 5. Add the Meson/Ninja build step for untouched v5.1 with D3D11VA enabled.
 - [x] 6. Add upstream Meson test and executable smoke-check steps.
 - [x] 7. Configure upload of build and test evidence as an Actions artifact.
-- [ ] 8. Review first CI run and record toolchain feasibility; do not claim device or performance acceptance.
-- [ ] 9. Create a separate dependency-pinning change after the first successful/diagnosed run.
+- [x] 8. Review CI runs and record UCRT64 feasibility: compilation and 13 tests pass, but native executable load fails with 0xC0000139; see `audit/first-ci-attempt.md`. MINGW64 replacement baseline passes in the separate `2026-12-13-mingw64-toolchain-validation` change.
+- [ ] 9. Complete the enforced MINGW64 package lock/check in `2026-12-13-mingw64-toolchain-validation` before production CI.
