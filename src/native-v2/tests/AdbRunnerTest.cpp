@@ -133,7 +133,7 @@ private slots:
         QCOMPARE(snapshot.state, AdbDiscoveryState::Error);
         QVERIFY(!snapshot.deviceListSucceeded);
         QVERIFY(snapshot.devices.isEmpty());
-        QVERIFY(snapshot.error.contains(QStringLiteral("fixture devices failure")));
+        QVERIFY(snapshot.error.contains(QStringLiteral("exit code 5")));
     }
 
     void newerRefreshSupersedesActiveGeneration() {
