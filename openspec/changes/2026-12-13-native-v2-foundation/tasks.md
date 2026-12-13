@@ -4,7 +4,7 @@
 - [x] 2. Add QML shell and truthful idle/disconnected states; offscreen QML smoke succeeded (CI run 49081588991).
 - [x] 3. Implement transport-aware DeviceIdentity and unit tests; initial identity suite passed in CI run 49081588991.
 - [x] 4. Implement and validate structured AdbRunner with bounded output, timeout and cancellation (Windows CI run 49082910592; see checkpoint below).
-- [ ] 5. Implement and validate Windows Job Object ownership and process-tree teardown, including containment failure handling.
+- [x] 5. Implement and validate Windows Job Object ownership and process-tree teardown, including containment failure handling (Windows CI run 49083593182).
 - [x] 6. Add process helper and AdbRunner regression tests; the consolidated Qt Test executable passed in Windows CI run 49082910592.
 - [x] 7. Add MINGW64 CI build/test/QML smoke workflow with package-lock enforcement.
 - [x] 8. Verify this work interval did not modify protected legacy v1/C# v2 paths; compare evidence is recorded in the Windows Job Object launch change.
@@ -34,3 +34,11 @@
 - Build evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49082910592/artifacts/16663575238).
 - This validates the current structured QProcess-based runner's exercised behavior on the Windows CI host. It does **not** validate race-free process-tree containment: `QProcess::start()` still occurs before `WindowsJob::attach()`, and there is no descendant-spawn test. Task 5 therefore remains open. The suspended `CreateProcessW` implementation is tracked separately in `2026-12-13-windows-job-object-launch`.
 - This CI run is a build/test/smoke result, not a local Windows desktop, physical Android device, ADB hardware, WASAPI, or end-to-end audio acceptance test.
+
+## Windows process-tree containment checkpoint (2026-12-13)
+
+- The race-free Windows backend replaced the former post-start QProcess/Job Object attachment path. The process is created suspended, assigned to a kill-on-close Job Object, and resumed only after successful assignment.
+- Windows CI run [49083593182](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49083593182), source commit `a0758489ea1813ad0d814131eb470b353935a0a4`, passed all 51 Ninja build steps, CTest (`1/1`, 1.12 seconds), and the QML offscreen smoke step.
+- Windows-only test coverage now includes descendant termination on both timeout and cancellation, literal argument quoting (including empty, Unicode, quote and trailing-backslash cases), bounded stdout/stderr drain, and invalid-executable cleanup.
+- Build evidence artifact: [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49083593182/artifacts/16663895071).
+- No local Windows installation, real ADB server, physical Android device, WASAPI, or end-to-end latency test has been performed.
