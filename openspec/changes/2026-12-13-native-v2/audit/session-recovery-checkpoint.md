@@ -105,7 +105,7 @@ The following work was added after the earlier checkpoint:
 - Only working branch: `v2-native-architecture`
 - Last known source head before this checkpoint: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`; the OpenSpec checkpoint commit follows it.
 - Protected branches `main`, `v1-stable`, and `v2-rewrite` remain untouched.
-- Do not claim resolver CI success until run 49085763829 is inspected. Do not claim physical-device, real ADB server, WASAPI, end-to-end audio, performance, or full parity validation.
+- At the time this original checkpoint was written, resolver CI was pending. The later successful run is recorded in the recovery update below. Do not claim physical-device, real ADB server, WASAPI, end-to-end audio, performance, or full parity validation.
 
 
 ## Recovery update: ADB binary resolver CI completed (2026-12-13 08:17 UTC)
@@ -121,6 +121,8 @@ The following work was added after the earlier checkpoint:
 ## Current verified checkpoint after CI documentation
 
 - Branch: `v2-native-architecture`
-- Latest documentation commit: `8e55ce4a6be4371d4f0e233593fb97f7f4036257`.
+- Latest documentation commit before this follow-up correction: `e82f1438013a5777e9e7d9a1decedcda7597618a`.
 - Resolver source commit validated by CI: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`.
 - Protected branches `main`, `v1-stable`, and `v2-rewrite` remain out of scope.
+
+- The OpenSpec checkpoint documents have been fetched again from the remote branch after each write; this verifies their committed contents, not local working-tree state.
