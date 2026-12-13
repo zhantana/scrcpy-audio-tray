@@ -174,7 +174,7 @@ ApplicationWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 230
+                    Layout.preferredHeight: 320
                     radius: 13
                     color: "#111821"
                     border.color: "#263241"
@@ -207,9 +207,15 @@ ApplicationWindow {
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
                         }
+                        Text {
+                            text: "ADB DEVICES"
+                            color: "#718196"
+                            font.pixelSize: 9
+                            font.weight: Font.Bold
+                        }
                         ListView {
                             Layout.fillWidth: true
-                            Layout.fillHeight: true
+                            Layout.preferredHeight: 90
                             clip: true
                             spacing: 4
                             model: appController.discoveredDevices
@@ -225,6 +231,52 @@ ApplicationWindow {
                                 }
                                 Text {
                                     text: modelData.state + " · " + modelData.transport
+                                    color: "#8B9AAF"
+                                    font.pixelSize: 11
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 1
+                            color: "#263241"
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text {
+                                text: "WIRELESS DEBUGGING SERVICES"
+                                color: "#718196"
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                            }
+                            Item { Layout.fillWidth: true }
+                            Text {
+                                text: appController.mdnsStatus
+                                color: "#8B9AAF"
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+                        }
+                        ListView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            spacing: 4
+                            model: appController.discoveredServices
+                            delegate: RowLayout {
+                                width: ListView.view.width
+                                spacing: 8
+                                Text {
+                                    text: modelData.serviceInstance
+                                    color: "#DCE6F1"
+                                    font.pixelSize: 11
+                                    Layout.preferredWidth: 190
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    text: modelData.endpoint
                                     color: "#8B9AAF"
                                     font.pixelSize: 11
                                     Layout.fillWidth: true
