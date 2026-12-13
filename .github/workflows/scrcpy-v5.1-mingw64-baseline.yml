@@ -1,0 +1,148 @@
+name: scrcpy v5.1 MINGW64 baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v2-native-architecture
+    paths:
+      - ".github/workflows/scrcpy-v5.1-mingw64-baseline.yml"
+      - "third_party/scrcpy"
+      - "third_party/patches/scrcpy/**"
+      - "openspec/changes/2026-12-13-mingw64-toolchain-validation/**"
+  pull_request:
+    branches:
+      - v2-native-architecture
+    paths:
+      - ".github/workflows/scrcpy-v5.1-mingw64-baseline.yml"
+      - "third_party/scrcpy"
+      - "third_party/patches/scrcpy/**"
+      - "openspec/changes/2026-12-13-mingw64-toolchain-validation/**"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-mingw64:
+    name: Build upstream v5.1 (Windows x64 / MINGW64)
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout project and pinned scrcpy submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up MSYS2 MINGW64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            make
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-meson
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-pkg-config
+            mingw-w64-x86_64-sdl3
+            mingw-w64-x86_64-ffmpeg
+            mingw-w64-x86_64-libusb
+
+      - name: Verify pinned upstream revision
+        shell: msys2 {0}
+        run: |
+          test "$(git -C third_party/scrcpy rev-parse HEAD)" = "3d624f8bab1295f3e8afc104296024128f62189a"
+          mkdir -p ci-evidence
+          git -C third_party/scrcpy rev-parse HEAD > ci-evidence/scrcpy-commit.txt
+          gcc --version > ci-evidence/toolchain.txt
+          meson --version >> ci-evidence/toolchain.txt
+          ninja --version >> ci-evidence/toolchain.txt
+          pacman -Q > ci-evidence/msys2-packages.txt
+
+      - name: Download and verify official v5.1 Android server
+        shell: pwsh
+        run: |
+          $url = "https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-server-v5.1"
+          Invoke-WebRequest -Uri $url -OutFile "scrcpy-server-v5.1"
+          $actual = (Get-FileHash "scrcpy-server-v5.1" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = "7adb82c9634e015df3b34d7eef44a2a0fde4cd2a5d302a886e438e47f15c1739"
+          if ($actual -ne $expected) {
+            throw "scrcpy-server SHA-256 mismatch: $actual"
+          }
+          "sha256=$actual" | Out-File -FilePath ci-evidence/server-artifact.txt -Encoding ascii
+          Copy-Item "scrcpy-server-v5.1" "third_party/scrcpy/scrcpy-server-v5.1"
+
+      - name: Configure upstream debug build (includes assertions and tests)
+        shell: msys2 {0}
+        run: |
+          meson setup build-scrcpy-debug third_party/scrcpy \
+            --buildtype=debug \
+            -Dportable=true \
+            -Dprebuilt_server=scrcpy-server-v5.1 \
+            -Dd3d11va=true
+
+      - name: Build and test upstream debug client
+        shell: msys2 {0}
+        run: |
+          ninja -C build-scrcpy-debug
+          meson test -C build-scrcpy-debug --print-errorlogs
+          cp build-scrcpy-debug/meson-logs/meson-log.txt ci-evidence/meson-debug-log.txt
+          cp build-scrcpy-debug/meson-info/intro-buildoptions.json ci-evidence/meson-debug-buildoptions.json
+
+      - name: Configure and build upstream release client
+        shell: msys2 {0}
+        run: |
+          meson setup build-scrcpy-release third_party/scrcpy \
+            --buildtype=release \
+            --strip \
+            -Dportable=true \
+            -Dprebuilt_server=scrcpy-server-v5.1 \
+            -Dd3d11va=true
+          ninja -C build-scrcpy-release
+          cp build-scrcpy-release/meson-logs/meson-log.txt ci-evidence/meson-release-log.txt
+          cp build-scrcpy-release/meson-info/intro-buildoptions.json ci-evidence/meson-release-buildoptions.json
+
+      - name: Diagnose release executable and runtime dependencies
+        shell: msys2 {0}
+        run: |
+          pwd
+          ls -l build-scrcpy-release/app/scrcpy.exe
+          test -f build-scrcpy-release/app/scrcpy.exe
+          ldd build-scrcpy-release/app/scrcpy.exe > ci-evidence/scrcpy-ldd.txt 2>&1 || true
+          objdump -p build-scrcpy-release/app/scrcpy.exe | grep "DLL Name" > ci-evidence/scrcpy-imports.txt
+          printf '%s\n' "$PATH" > ci-evidence/runtime-path.txt
+          printf '#include <stdio.h>\nint main(void) { puts("MINGW64 runtime OK"); return 0; }\n' > ci-evidence/hello.c
+          gcc ci-evidence/hello.c -o mingw-hello.exe
+          ./mingw-hello.exe > ci-evidence/hello-output.txt
+          ldd mingw-hello.exe > ci-evidence/hello-ldd.txt 2>&1 || true
+
+      - name: Verify MINGW64 runtime from native Windows
+        shell: pwsh
+        run: |
+          $env:PATH = (Join-Path $env:RUNNER_TEMP "msys64/mingw64/bin") + ";" + $env:PATH
+          $hello = Join-Path $env:GITHUB_WORKSPACE "mingw-hello.exe"
+          & $hello 2>&1 | Out-File -FilePath "ci-evidence/hello-native.txt" -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "MINGW64 hello-world exited with code $LASTEXITCODE" }
+
+      - name: Run release executable smoke checks (native Windows process)
+        shell: pwsh
+        run: |
+          $env:PATH = (Join-Path $env:RUNNER_TEMP "msys64/mingw64/bin") + ";" + $env:PATH
+          $exe = Join-Path $env:GITHUB_WORKSPACE "build-scrcpy-release/app/scrcpy.exe"
+          if (-not (Test-Path $exe)) { throw "scrcpy.exe not found: $exe" }
+          & $exe --version 2>&1 | Out-File -FilePath "ci-evidence/scrcpy-version.txt" -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "scrcpy --version exited with code $LASTEXITCODE" }
+          & $exe --help 2>&1 | Out-File -FilePath "ci-evidence/scrcpy-help.txt" -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "scrcpy --help exited with code $LASTEXITCODE" }
+          (Get-FileHash $exe -Algorithm SHA256).Hash | Out-File -FilePath "ci-evidence/scrcpy-exe-sha256.txt" -Encoding ascii
+
+      - name: Upload baseline build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrcpy-v5.1-mingw64-baseline
+          path: ci-evidence/
+          if-no-files-found: warn
+          retention-days: 30
