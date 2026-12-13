@@ -93,6 +93,7 @@ private slots:
         QCOMPARE(item.value(QStringLiteral("endpoint")).toString(),
                  service.endpoint);
         QCOMPARE(controller.mdnsStatus(), QStringLiteral("已发现 1 项服务"));
+        QCOMPARE(controller.connectionStatus(), QStringLiteral("未发现设备"));
         QCOMPARE(controller.sessionStatus(), QStringLiteral("当前没有活动会话"));
     }
 
