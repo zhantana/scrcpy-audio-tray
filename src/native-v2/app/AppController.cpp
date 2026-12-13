@@ -55,6 +55,14 @@ QVariantList AppController::discoveredDevices() const {
     return m_devices;
 }
 
+QVariantList AppController::discoveredServices() const {
+    return m_services;
+}
+
+QString AppController::mdnsStatus() const {
+    return m_mdnsStatus;
+}
+
 bool AppController::discovering() const {
     return m_discovering;
 }
@@ -88,6 +96,28 @@ void AppController::applyDiscoverySnapshot(const AdbDiscoverySnapshot &snapshot)
     }
 
     m_devices = devices;
+    QVariantList services;
+    for (const AdbMdnsServiceRecord &record : snapshot.mdnsServices) {
+        QVariantMap item;
+        item.insert(QStringLiteral("serviceInstance"), record.serviceInstance);
+        item.insert(QStringLiteral("serviceType"), record.serviceType);
+        item.insert(QStringLiteral("endpoint"), record.endpoint);
+        services.push_back(item);
+    }
+    m_services = services;
+    if (snapshot.state == AdbDiscoveryState::Ready) {
+        if (!snapshot.mdnsQuerySucceeded) {
+            m_mdnsStatus = QStringLiteral("Wireless service query unavailable");
+        } else if (m_services.isEmpty()) {
+            m_mdnsStatus = QStringLiteral("No advertised wireless debugging services found");
+        } else {
+            m_mdnsStatus = QStringLiteral("%1 advertised service(s)").arg(m_services.size());
+        }
+    } else if (snapshot.state == AdbDiscoveryState::Error) {
+        m_mdnsStatus = QStringLiteral("Not available until ADB discovery succeeds");
+    } else {
+        m_mdnsStatus = QStringLiteral("Not scanned");
+    }
     switch (snapshot.state) {
     case AdbDiscoveryState::Ready:
         m_discoveryState = QStringLiteral("Ready");
