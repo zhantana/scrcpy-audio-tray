@@ -79,6 +79,18 @@ bool AppController::discovering() const {
     return m_discovering;
 }
 
+bool AppController::wirelessOperationActive() const {
+    return m_wirelessOperationActive;
+}
+
+QString AppController::wirelessOperationState() const {
+    return m_wirelessOperationState;
+}
+
+QString AppController::wirelessOperationMessage() const {
+    return m_wirelessOperationMessage;
+}
+
 void AppController::refreshDevices() {
     m_discovery->refresh();
 }
