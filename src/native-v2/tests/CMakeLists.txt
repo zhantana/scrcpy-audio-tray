@@ -34,3 +34,4 @@ target_link_libraries(native-v2-tests
 add_dependencies(native-v2-tests native-v2-process-helper)
 
 add_test(NAME native-v2-tests COMMAND native-v2-tests)
+set_tests_properties(native-v2-tests PROPERTIES TIMEOUT 20)
