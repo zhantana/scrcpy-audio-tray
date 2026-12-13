@@ -112,8 +112,18 @@ No benchmark values are claimed in this report.
 
 Each candidate must have its own OpenSpec proposal/design/tasks, compatibility tests, rollback plan, and measured acceptance criteria before source modification.
 
-## 6. Scope and limitations
+## 6. Build-system and test-suite observations
 
-Reviewed source files include the Android audio capture/encoder classes and host demuxer/audio regulator/player listed above. This audit does not yet constitute a complete review of socket creation/tunnel setup, FFmpeg and SDL build configuration, Windows-specific packaging, or the full video pipeline.
+- The host client is built as C11 using Meson/Ninja (`meson.build`, `app/meson.build`). It depends on FFmpeg libraries (`libavformat`, `libavcodec`, `libavutil`, `libswresample`) and SDL3; Windows builds additionally include the D3D11VA interop path when enabled.
+- The Android server is a separate Gradle Android application module (`server/build.gradle`) invoked by the root Meson build through `server/meson.build` and `server/scripts/build-wrapper.sh`. The v5.1 server module uses Android Gradle Plugin 9.5.3, compile SDK 37, min SDK 21, and versionName 5.1.
+- The documented Windows developer build path is MSYS2/MinGW with Meson, GCC, pkg-config, SDL3, FFmpeg and libusb. The documented release process cross-compiles Windows binaries from Linux. The project also supports a prebuilt Android server artifact; the documented v5.1 server SHA-256 is `7adb82c9634e015df3b34d7eef44a2a0fde4cd2a5d302a886e438e47f15c1739`.
+- Upstream includes a native C test suite under `app/tests`, including `test_audiobuf.c`; this source review does not establish that the tests pass in our environment.
+- The official upstream `LICENSE` is Apache-2.0. A complete redistribution inventory still needs to account for bundled or dynamically linked FFmpeg, SDL3, dav1d, libusb, ADB/platform-tools, Android Gradle dependencies, and packaging choices. This remains open under task 9.
+
+These findings mean the scrcpy host engine is not currently a CMake-native library. Integrating it into the planned Qt/CMake application will require an explicit build boundary decision: either maintain a separately built Meson host component with a stable IPC/API boundary, or maintain a carefully controlled CMake integration of upstream C sources and their dependency graph. Do not assume either option is already validated.
+
+## 7. Scope and limitations
+
+Reviewed source files include the Android audio capture/encoder classes and host demuxer/audio regulator/player listed above. This audit does not yet constitute a complete review of socket creation/tunnel setup, every dependency's redistribution terms, Windows-specific packaging, or the full video pipeline.
 
 The source was read through GitHub at the immutable v5.1 tag. No source files were modified. No Windows build, Android server build, real-device test, or performance test was run.
