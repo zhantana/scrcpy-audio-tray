@@ -8,6 +8,7 @@
 #include "AdbDiscoveryCoordinator.h"
 #include "AdbDeviceParser.h"
 #include "AdbRunner.h"
+#include "AdbWirelessOperationCoordinator.h"
 #include "DeviceIdentity.h"
 
 #include <QCoreApplication>
@@ -614,6 +615,101 @@ private slots:
             QCOMPARE(GetLastError(), static_cast<DWORD>(ERROR_INVALID_PARAMETER));
         }
     }
+    void wirelessPairingCoordinatorRedactsPairingCodeFromResult() {
+        AdbWirelessOperationCoordinator coordinator(adbFixturePath());
+        QSignalSpy finished(&coordinator,
+                            &AdbWirelessOperationCoordinator::operationFinished);
+        QVERIFY(finished.isValid());
+
+        const QString pairingCode = QStringLiteral("731942");
+        QVERIFY(coordinator.pair(QStringLiteral("192.0.2.55:37123"), pairingCode));
+        QTRY_VERIFY_WITH_TIMEOUT(finished.count() == 1, 10000);
+
+        const auto result =
+            qvariant_cast<AdbWirelessOperationResult>(finished.takeFirst().at(0));
+        QCOMPARE(result.kind, AdbWirelessOperationKind::Pair);
+        QCOMPARE(result.state, AdbWirelessOperationState::Succeeded);
+        QVERIFY(!result.message.contains(pairingCode));
+        QVERIFY(result.message.contains(QStringLiteral("Select an advertised service")));
+        QVERIFY(!coordinator.isActive());
+    }
+
+    void wirelessOperationCancellationStopsPairCommand() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString adbPath = copyAdbFixture(directory);
+        QVERIFY(!adbPath.isEmpty());
+        QVERIFY(createFixtureFlag(directory, QStringLiteral("sleep-pair.flag")));
+
+        AdbWirelessOperationCoordinator coordinator(adbPath);
+        QSignalSpy finished(&coordinator,
+                            &AdbWirelessOperationCoordinator::operationFinished);
+        QVERIFY(coordinator.pair(QStringLiteral("192.0.2.55:37123"),
+                                 QStringLiteral("731942")));
+        QTest::qWait(150);
+        coordinator.cancel();
+
+        QTRY_VERIFY_WITH_TIMEOUT(finished.count() == 1, 5000);
+        const auto result =
+            qvariant_cast<AdbWirelessOperationResult>(finished.takeFirst().at(0));
+        QCOMPARE(result.state, AdbWirelessOperationState::Cancelled);
+        QVERIFY(!result.message.contains(QStringLiteral("731942")));
+    }
+
+    void wirelessCoordinatorRejectsConcurrentOperation() {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString adbPath = copyAdbFixture(directory);
+        QVERIFY(!adbPath.isEmpty());
+        QVERIFY(createFixtureFlag(directory, QStringLiteral("sleep-pair.flag")));
+
+        AdbWirelessOperationCoordinator coordinator(adbPath);
+        QVERIFY(coordinator.pair(QStringLiteral("192.0.2.55:37123"),
+                                 QStringLiteral("731942")));
+        QVERIFY(!coordinator.connect(QStringLiteral("192.0.2.55:37099")));
+        coordinator.cancel();
+    }
+
+    void appControllerValidatesPairingAndClearsSecretFromStatus() {
+        AppController controller(adbFixturePath());
+        QVERIFY(!controller.pairWirelessDevice(
+            QStringLiteral("192.0.2.55:37123"), QStringLiteral("bad")));
+        QCOMPARE(controller.wirelessOperationState(), QStringLiteral("Invalid input"));
+        QVERIFY(!controller.wirelessOperationMessage().contains(QStringLiteral("bad")));
+
+        QVERIFY(controller.pairWirelessDevice(
+            QStringLiteral("192.0.2.55:37123"), QStringLiteral("731942")));
+        QTRY_COMPARE_WITH_TIMEOUT(controller.wirelessOperationState(),
+                                  QStringLiteral("Paired"), 10000);
+        QVERIFY(!controller.wirelessOperationMessage().contains(QStringLiteral("731942")));
+        QTRY_COMPARE_WITH_TIMEOUT(controller.discoveryState(),
+                                  QStringLiteral("Ready"), 10000);
+    }
+
+    void appControllerConnectsOnlyCurrentAdvertisedConnectService() {
+        AppController controller(adbFixturePath());
+        AdbDiscoverySnapshot snapshot;
+        snapshot.state = AdbDiscoveryState::Ready;
+        snapshot.deviceListSucceeded = true;
+        snapshot.mdnsQuerySucceeded = true;
+
+        AdbMdnsServiceRecord service;
+        service.serviceInstance = QStringLiteral("Pixel_8._adb-tls-connect._tcp.");
+        service.serviceType = QStringLiteral("_adb-tls-connect._tcp.");
+        service.endpoint = QStringLiteral("192.0.2.50:37099");
+        snapshot.mdnsServices.push_back(service);
+        QVERIFY(QMetaObject::invokeMethod(
+            &controller, "applyDiscoverySnapshot", Qt::DirectConnection,
+            Q_ARG(AdbDiscoverySnapshot, snapshot)));
+
+        QVERIFY(!controller.connectWirelessService(QStringLiteral("192.0.2.51:37099")));
+        QVERIFY(controller.connectWirelessService(service.endpoint));
+        QTRY_COMPARE_WITH_TIMEOUT(controller.wirelessOperationState(),
+                                  QStringLiteral("Connected"), 10000);
+        QVERIFY(controller.wirelessOperationMessage().contains(
+            QStringLiteral("connection succeeded")));
+    }
+
     void preservePersistentChildrenLeavesDescendantAlive() {
         AdbCommand command;
         command.executablePath = helperPath();
