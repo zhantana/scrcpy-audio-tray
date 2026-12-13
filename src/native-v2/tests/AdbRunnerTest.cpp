@@ -4,6 +4,7 @@
 
 #include "AdbBinaryResolver.h"
 #include "AdbClient.h"
+#include "AdbDiscoveryCoordinator.h"
 #include "AdbDeviceParser.h"
 #include "AdbRunner.h"
 #include "DeviceIdentity.h"
@@ -45,6 +46,37 @@ private:
     }
 
 private slots:
+
+    void asynchronousDiscoveryPublishesTypedDeviceSnapshot() {
+        AdbDiscoveryCoordinator coordinator(adbFixturePath());
+        QSignalSpy snapshots(&coordinator, &AdbDiscoveryCoordinator::snapshotReady);
+        QVERIFY(snapshots.isValid());
+
+        coordinator.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(snapshots.count() == 1, 10000);
+
+        const AdbDiscoverySnapshot snapshot =
+            qvariant_cast<AdbDiscoverySnapshot>(snapshots.takeFirst().at(0));
+        QCOMPARE(snapshot.state, AdbDiscoveryState::Ready);
+        QVERIFY(snapshot.deviceListSucceeded);
+        QCOMPARE(snapshot.devices.size(), 4);
+        QVERIFY(snapshot.mdnsQuerySucceeded);
+        QCOMPARE(snapshot.mdnsServices.size(), 1);
+        QCOMPARE(snapshot.devices.at(0).identity.serial, QStringLiteral("R58M100001A"));
+        QVERIFY(!coordinator.isDiscovering());
+    }
+
+    void cancellingQueuedDiscoverySuppressesStaleSnapshot() {
+        AdbDiscoveryCoordinator coordinator(adbFixturePath());
+        QSignalSpy snapshots(&coordinator, &AdbDiscoveryCoordinator::snapshotReady);
+        QVERIFY(snapshots.isValid());
+
+        coordinator.refresh();
+        coordinator.cancel();
+        QTRY_VERIFY_WITH_TIMEOUT(!coordinator.isDiscovering(), 5000);
+        QCOMPARE(snapshots.count(), 0);
+    }
+
 
     void sameModelDifferentSerialsAreDistinct() {
         DeviceIdentity first;
