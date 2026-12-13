@@ -31,7 +31,11 @@ private:
     }
 
     QString adbFixturePath() const {
-        return QCoreApplication::applicationDirPath() + QStringLiteral("/adb.exe");
+        QString path = QCoreApplication::applicationDirPath() + QStringLiteral("/adb");
+#if defined(Q_OS_WIN)
+        path += QStringLiteral(".exe");
+#endif
+        return path;
     }
 
 private slots:
