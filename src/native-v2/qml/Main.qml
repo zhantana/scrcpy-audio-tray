@@ -327,6 +327,13 @@ ApplicationWindow {
                                 }
                             }
                         }
+                        Text {
+                            text: "Security note: ADB receives the pairing code as a process argument; privileged local process-inspection tools may be able to observe it while pairing runs."
+                            color: "#D4A85D"
+                            font.pixelSize: 9
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
                         RowLayout {
                             Layout.fillWidth: true
                             Text {
