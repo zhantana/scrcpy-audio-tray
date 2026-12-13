@@ -73,29 +73,41 @@ jobs:
           }
           "sha256=$actual" | Out-File -FilePath ci-evidence/server-artifact.txt -Encoding ascii
 
-      - name: Configure upstream Meson build
+      - name: Configure upstream debug build (includes assertions and tests)
         shell: msys2 {0}
         run: |
-          meson setup build-scrcpy third_party/scrcpy \
+          meson setup build-scrcpy-debug third_party/scrcpy \
+            --buildtype=debug \
+            -Dportable=true \
+            -Dprebuilt_server=scrcpy-server-v5.1 \
+            -Dd3d11va=true
+
+      - name: Build and test upstream debug client
+        shell: msys2 {0}
+        run: |
+          ninja -C build-scrcpy-debug
+          meson test -C build-scrcpy-debug --print-errorlogs
+          cp build-scrcpy-debug/meson-logs/meson-log.txt ci-evidence/meson-debug-log.txt
+          cp build-scrcpy-debug/meson-info/intro-buildoptions.json ci-evidence/meson-debug-buildoptions.json
+
+      - name: Configure and build upstream release client
+        shell: msys2 {0}
+        run: |
+          meson setup build-scrcpy-release third_party/scrcpy \
             --buildtype=release \
             --strip \
             -Dportable=true \
             -Dprebuilt_server=scrcpy-server-v5.1 \
             -Dd3d11va=true
+          ninja -C build-scrcpy-release
+          cp build-scrcpy-release/meson-logs/meson-log.txt ci-evidence/meson-release-log.txt
+          cp build-scrcpy-release/meson-info/intro-buildoptions.json ci-evidence/meson-release-buildoptions.json
 
-      - name: Build upstream host client
+      - name: Run release executable smoke checks
         shell: msys2 {0}
         run: |
-          ninja -C build-scrcpy
-          cp build-scrcpy/meson-logs/meson-log.txt ci-evidence/meson-log.txt
-          cp build-scrcpy/meson-info/intro-buildoptions.json ci-evidence/meson-buildoptions.json
-
-      - name: Run upstream tests and smoke checks
-        shell: msys2 {0}
-        run: |
-          meson test -C build-scrcpy --print-errorlogs
-          build-scrcpy/app/scrcpy.exe --version > ci-evidence/scrcpy-version.txt
-          build-scrcpy/app/scrcpy.exe --help > ci-evidence/scrcpy-help.txt
+          build-scrcpy-release/app/scrcpy.exe --version > ci-evidence/scrcpy-version.txt
+          build-scrcpy-release/app/scrcpy.exe --help > ci-evidence/scrcpy-help.txt
 
       - name: Upload baseline build evidence
         if: always()
