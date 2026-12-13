@@ -7,7 +7,7 @@
 - [x] 5. Wire AppController properties/invokable to the coordinator without running subprocess work on the GUI thread.
 - [x] 6. Update QML with refresh, discovering, error, empty and device-list states; preserve truthful session status.
 - [ ] 7. Add fake-ADB and coordinator tests for cancellation, stale results, command failures, mDNS partial failure and shutdown. (Initial snapshot/cancel tests added; broader failure/race coverage pending.)
-- [ ] 8. Verify legacy v1 and C# v2 trees remain untouched.
+- [x] 8. Verify legacy v1 and C# v2 trees remain untouched (GitHub compare from `140318cd2cb9ecf6ebac93c80b26a17332f4ea4a` to implementation head `812fe8f49b5312d1e3ec2d84a9f3e35e7b0e5ba3` shows only this OpenSpec change and `src/native-v2/**`; no `legacy/**` or `src/PhoneAudioTray/**` paths changed).
 - [ ] 9. Run Windows CI; record source SHA, build, verbose CTest, QML smoke and artifact.
 - [ ] 10. Add manual Windows real-platform-tools/physical-device checklist; leave it open until executed on a real host.
 
