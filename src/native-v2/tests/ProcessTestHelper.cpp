@@ -3,6 +3,8 @@
 #include <QTextStream>
 #include <QThread>
 
+#include <cstdio>
+
 int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);
     const QStringList args = app.arguments();
