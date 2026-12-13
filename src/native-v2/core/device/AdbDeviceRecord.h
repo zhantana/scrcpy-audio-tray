@@ -2,6 +2,7 @@
 
 #include "DeviceIdentity.h"
 
+#include <QList>
 #include <QMap>
 #include <QString>
 
