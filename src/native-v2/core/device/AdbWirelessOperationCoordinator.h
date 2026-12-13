@@ -33,15 +33,7 @@ private slots:
     void handleWorkerFinished(const AdbWirelessOperationResult &result);
 
 private:
-    struct Request {
-        quint64 generation = 0;
-        AdbWirelessOperationKind kind = AdbWirelessOperationKind::Pair;
-        QString endpoint;
-        QString pairingCode;
-        std::shared_ptr<std::atomic_bool> cancellation;
-    };
-
-    bool submit(Request request);
+    bool submit(AdbWirelessOperationRequest request);
 
     QThread m_thread;
     AdbWirelessOperationWorker *m_worker = nullptr;
