@@ -34,6 +34,16 @@ This is a source-level audit of the pinned upstream source. It is not a build, r
   - Sends a disable-stream message when capture is unavailable before stream startup.
   - Uses a dedicated recording thread and reports fatal termination to its listener.
 
+### Android server — packet framing and session lifecycle
+
+- `server/src/main/java/com/genymobile/scrcpy/device/Streamer.java`
+  - Writes a 4-byte codec identifier when stream metadata is enabled.
+  - Writes 12-byte frame metadata containing PTS/flags and payload length when frame metadata is enabled.
+  - Writes packet payload after the metadata and has codec-specific configuration-packet handling for Opus and FLAC.
+- `server/src/main/java/com/genymobile/scrcpy/Server.java`
+  - Opens a `DesktopConnection`, creates audio capture and streamer objects, and starts the appropriate asynchronous audio processor.
+  - Audio capture is an independent media processor; host behavior deliberately permits video mirroring to continue if audio alone fails unless `--require-audio` is enabled.
+
 ### Host — demux, decode, regulate, playback
 
 - `app/src/demuxer.c`
@@ -53,7 +63,21 @@ This is a source-level audit of the pinned upstream source. It is not a build, r
   - Uses separate target buffering delay and output buffer duration settings.
   - SDL callback pulls samples from the regulator and feeds the output stream.
 
-## 2. Architectural implications
+## 2. Documented defaults and protocol observations
+
+The pinned v5.1 `doc/audio.md` documents:
+- audio forwarding is supported on Android 11+; Android 10 and earlier disable capture;
+- default audio codec is Opus, with AAC, FLAC and raw PCM alternatives;
+- default target audio buffering is 50 ms;
+- default audio output buffering is 10 ms;
+- `--audio-buffer` changes the target buffering, which may not be reached during frequent underruns;
+- `--audio-output-buffer` controls a distinct output-side buffer and should not be changed without evidence.
+
+The server `Streamer` source confirms the packet framing expected by the host demuxer: a 4-byte codec identifier (when enabled), then repeated 12-byte frame metadata plus payload. The PTS and packet flags share the 64-bit metadata field. Host and Android server must therefore be treated as one protocol-compatible version pair.
+
+The v5.1 annotated tag notes a send timeout on video and audio sockets, in addition to fixes for startup connection failures and audio capture cleanup. These changes reinforce that transport backpressure and teardown behavior are part of the audio reliability path, not merely codec concerns.
+
+## 3. Architectural implications
 
 1. The current scrcpy audio path already contains clock-drift compensation, buffering control, and underrun handling. Replacing it wholesale without comparative measurements risks regressions.
 2. Audio latency is distributed across Android capture buffering, MediaCodec input/output scheduling, socket transport, host demux/decode, regulator target buffering, SDL device buffering, and the Windows audio endpoint. A single `--audio-buffer` value is not the complete end-to-end latency.
@@ -62,7 +86,7 @@ This is a source-level audit of the pinned upstream source. It is not a build, r
 5. SDL3 is the current playback abstraction in this upstream revision. A WASAPI-native output backend should be treated as an experiment behind an interface and compared against SDL, not assumed to be faster.
 6. The Android server remains Java/MediaCodec/AudioRecord based. There is no evidence from this source review alone that rewriting it in C++/NDK would improve latency or reliability.
 
-## 3. Initial measurement plan (not yet executed)
+## 4. Initial measurement plan (not yet executed)
 
 For an untouched v5.1 baseline and every later candidate, collect:
 
@@ -79,7 +103,7 @@ Use a repeatable signal (for example, a deterministic click/pulse sequence) and 
 
 No benchmark values are claimed in this report.
 
-## 4. Candidate investigation areas (not approved patches)
+## 5. Candidate investigation areas (not approved patches)
 
 - Add opt-in diagnostic counters/timestamps around existing capture, packet send/receive, decode, regulator and playback stages.
 - Evaluate a WASAPI output implementation behind a host audio-output interface, retaining SDL as fallback.
@@ -88,8 +112,8 @@ No benchmark values are claimed in this report.
 
 Each candidate must have its own OpenSpec proposal/design/tasks, compatibility tests, rollback plan, and measured acceptance criteria before source modification.
 
-## 5. Scope and limitations
+## 6. Scope and limitations
 
-Reviewed source files include the Android audio capture/encoder classes and host demuxer/audio regulator/player listed above. This audit does not yet constitute a complete review of all socket setup, server `Streamer` implementation, FFmpeg build configuration, SDL build configuration, Windows-specific packaging, or the full video pipeline.
+Reviewed source files include the Android audio capture/encoder classes and host demuxer/audio regulator/player listed above. This audit does not yet constitute a complete review of socket creation/tunnel setup, FFmpeg and SDL build configuration, Windows-specific packaging, or the full video pipeline.
 
 The source was read through GitHub at the immutable v5.1 tag. No source files were modified. No Windows build, Android server build, real-device test, or performance test was run.
