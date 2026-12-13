@@ -92,8 +92,8 @@ private slots:
                  service.serviceType);
         QCOMPARE(item.value(QStringLiteral("endpoint")).toString(),
                  service.endpoint);
-        QCOMPARE(controller.mdnsStatus(), QStringLiteral("1 advertised service(s)"));
-        QCOMPARE(controller.sessionStatus(), QStringLiteral("No active session"));
+        QCOMPARE(controller.mdnsStatus(), QStringLiteral("已发现 1 项服务"));
+        QCOMPARE(controller.sessionStatus(), QStringLiteral("当前没有活动会话"));
     }
 
     void appControllerDistinguishesMdnsFailureFromEmptySuccess() {
@@ -108,14 +108,14 @@ private slots:
             Q_ARG(AdbDiscoverySnapshot, snapshot)));
         QVERIFY(controller.discoveredServices().isEmpty());
         QCOMPARE(controller.mdnsStatus(),
-                 QStringLiteral("Wireless service query unavailable"));
+                 QStringLiteral("无法查询无线调试服务"));
 
         snapshot.mdnsQuerySucceeded = true;
         QVERIFY(QMetaObject::invokeMethod(
             &controller, "applyDiscoverySnapshot", Qt::DirectConnection,
             Q_ARG(AdbDiscoverySnapshot, snapshot)));
         QCOMPARE(controller.mdnsStatus(),
-                 QStringLiteral("No advertised wireless debugging services found"));
+                 QStringLiteral("未发现已公布的无线调试服务"));
     }
 
     void asynchronousDiscoveryPublishesTypedDeviceSnapshot() {
@@ -630,7 +630,7 @@ private slots:
         QCOMPARE(result.kind, AdbWirelessOperationKind::Pair);
         QCOMPARE(result.state, AdbWirelessOperationState::Succeeded);
         QVERIFY(!result.message.contains(pairingCode));
-        QVERIFY(result.message.contains(QStringLiteral("Select an advertised service")));
+        QVERIFY(result.message.contains(QStringLiteral("从已发现的服务中选择")));
         QVERIFY(!coordinator.isActive());
     }
 
@@ -674,13 +674,13 @@ private slots:
         AppController controller(adbFixturePath());
         QVERIFY(!controller.pairWirelessDevice(
             QStringLiteral("192.0.2.55:37123"), QStringLiteral("bad")));
-        QCOMPARE(controller.wirelessOperationState(), QStringLiteral("Invalid input"));
+        QCOMPARE(controller.wirelessOperationState(), QStringLiteral("输入无效"));
         QVERIFY(!controller.wirelessOperationMessage().contains(QStringLiteral("bad")));
 
         QVERIFY(controller.pairWirelessDevice(
             QStringLiteral("192.0.2.55:37123"), QStringLiteral("731942")));
         QTRY_COMPARE_WITH_TIMEOUT(controller.wirelessOperationState(),
-                                  QStringLiteral("Paired"), 10000);
+                                  QStringLiteral("配对成功"), 10000);
         QVERIFY(!controller.wirelessOperationMessage().contains(QStringLiteral("731942")));
         QTRY_COMPARE_WITH_TIMEOUT(controller.discoveryState(),
                                   QStringLiteral("Ready"), 10000);
@@ -705,9 +705,9 @@ private slots:
         QVERIFY(!controller.connectWirelessService(QStringLiteral("192.0.2.51:37099")));
         QVERIFY(controller.connectWirelessService(service.endpoint));
         QTRY_COMPARE_WITH_TIMEOUT(controller.wirelessOperationState(),
-                                  QStringLiteral("Connected"), 10000);
+                                  QStringLiteral("连接成功"), 10000);
         QVERIFY(controller.wirelessOperationMessage().contains(
-            QStringLiteral("connection succeeded")));
+            QStringLiteral("连接成功")));
     }
 
     void preservePersistentChildrenLeavesDescendantAlive() {
