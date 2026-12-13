@@ -19,7 +19,7 @@
 - Added Qt tests for deterministic ordering, Windows case-insensitive deduplication, configured-path precedence, invalid-candidate fall-through and all-candidates-invalid behavior.
 - The resolver is listed in both the application and test CMake targets. The test source contains the new resolver cases.
 - Source commit: `3a972cd938c41b1dd1e5d4228ae5238b1d90eb21`.
-- Windows CI run [49085763829](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085763829) was in progress when this checkpoint was written. Task 8 remains open until its final status, checkout SHA, CTest output and artifact are verified.
+- At the time this initial checkpoint was written, Windows CI run [49085763829](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49085763829) was still in progress. Its later successful result and exact evidence are recorded in the section below.
 - No real Windows Platform Tools integration, ADB server persistence test, Android device discovery session, or UI wiring is claimed.
 
 
