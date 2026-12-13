@@ -7,9 +7,18 @@
 #include <QByteArray>
 #include <QTextStream>
 #include <QProcess>
+#include <QFileInfo>
+#include <QDir>
 #include <QThread>
 
 #include <cstdio>
+
+namespace {
+bool hasFixtureFlag(const QString &flag) {
+    const QFileInfo executable(QCoreApplication::applicationFilePath());
+    return QFileInfo(executable.dir(), flag).exists();
+}
+}
 
 int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);
@@ -25,6 +34,13 @@ int main(int argc, char *argv[]) {
 
     if (args.size() >= 3 && args.at(1) == QStringLiteral("devices")
         && args.at(2) == QStringLiteral("-l")) {
+        if (hasFixtureFlag(QStringLiteral("sleep-devices.flag")))
+            QThread::msleep(1500);
+        if (hasFixtureFlag(QStringLiteral("fail-devices.flag"))) {
+            QTextStream err(stderr);
+            err << "fixture devices failure" << Qt::endl;
+            return 5;
+        }
         QTextStream out(stdout);
         out << "List of devices attached" << Qt::endl;
         out << "R58M100001A device product:panther model:Pixel_7 device:panther transport_id:4 usb:1-1" << Qt::endl;
@@ -36,6 +52,11 @@ int main(int argc, char *argv[]) {
 
     if (args.size() >= 3 && args.at(1) == QStringLiteral("mdns")
         && args.at(2) == QStringLiteral("services")) {
+        if (hasFixtureFlag(QStringLiteral("fail-mdns.flag"))) {
+            QTextStream err(stderr);
+            err << "fixture mDNS failure" << Qt::endl;
+            return 6;
+        }
         QTextStream out(stdout);
         out << "List of discovered mdns services" << Qt::endl;
         out << "Pixel_8._adb-tls-connect._tcp. _adb-tls-connect._tcp. 192.0.2.50:37099" << Qt::endl;
