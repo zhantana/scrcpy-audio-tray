@@ -57,3 +57,12 @@ The next CI revision must run the test executable directly with Qt Test verbose 
 - Despite that, `QTest::qExec` returned `1` and the QtTest logger emitted no failure details.
 - Artifact: [16665289204](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49090155161/artifacts/16665289204).
 - Next isolate each Qt test method in an individual `QTest::qExec` invocation and print its return value. This will identify the failing test even if the default QtTest logger remains silent.
+
+
+## Isolated test failure identified
+
+- Workflow [49090441690](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49090441690) built the application and test executable successfully.
+- The temporary per-method QtTest launcher ran every test independently. All methods returned 0 except `appControllerConnectsOnlyCurrentAdvertisedConnectService`, which returned 1. This is the first concrete failing test; it is not a general QtTest startup/runtime problem.
+- The failing method checks rejection of an unadvertised endpoint, acceptance of the currently advertised `_adb-tls-connect._tcp.` endpoint, asynchronous transition to `Connected`, and the success message. The current log does not expose which assertion failed because QtTest's assertion logger remains silent in this runner configuration.
+- Next step: add narrow flushed diagnostics around the two API calls and asynchronous completion, including controller state/message and operation-active state. Keep this temporary and remove it after identifying the actual cause. Do not mark pairing/connect tasks complete.
+- Build evidence artifact: [16665868986](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49090441690/artifacts/16665868986).
