@@ -10,7 +10,7 @@
 - [x] 8. Add fake-ADB tests for validation, secret redaction, operation cancellation, duplicate requests, pair/connect command separation and refresh behavior.
 - [x] 9. Run Windows MINGW64 Release CI and record exact source SHA, CTest, QML smoke and artifact.
 - [x] 10. Verify v1 and C# v2 protected trees remain untouched for this implementation interval.
-- [ ] 11. Verify real phone pairing/connect on the user's Windows host.
+- [ ] 11. Verify real phone pairing/connect on the user's Windows host using [the manual real-device acceptance checklist](audit/manual-real-device-acceptance.md).
 
 ## Security constraints
 
@@ -27,3 +27,8 @@
 - Task 11 is intentionally open: CI uses fake ADB and does not establish behavior with real Android hardware, the Android wireless debugging pairing UI, local firewall/network, or the user's installed platform-tools.
 - Pairing-code handling is best-effort transient clearing only. ADB CLI process arguments may be observable to privileged local process-inspection tools while the command runs; no secure-memory-erasure claim is made.
 - This feature ends at ADB pairing/connect and discovery refresh. It does not add disconnect, scrcpy session start, or audio/video forwarding.
+
+
+## Manual acceptance plan
+
+The complete real-device test procedure, prerequisites, positive/negative test cases, pass/fail criteria, result table and secret-handling checks are maintained in [audit/manual-real-device-acceptance.md](audit/manual-real-device-acceptance.md). Task 11 remains open until the user executes the procedure on their Windows PC and Android phone and confirms the observed results. Do not record pairing codes, private IP addresses, serial numbers or unredacted screenshots in the repository.
