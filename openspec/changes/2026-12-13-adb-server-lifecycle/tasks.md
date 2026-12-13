@@ -1,11 +1,21 @@
 # Tasks
 
-- [ ] 1. Add an explicit ProcessTreePolicy to AdbCommand, defaulting to TerminateTree.
-- [ ] 2. Add persistentChildrenMayOutlive result metadata and document its meaning.
-- [ ] 3. Update the Windows backend so TerminateTree assigns the Job Object before resume and PreservePersistentChildren skips Job Object assignment but still owns/terminates the direct client process.
-- [ ] 4. Keep non-Windows behavior honest: no claim of process-tree containment.
-- [ ] 5. Add a Windows regression test proving the preserve policy leaves a descendant alive and the test explicitly cleans it up.
-- [ ] 6. Keep existing default-policy descendant timeout/cancellation tests passing.
-- [ ] 7. Update ADB process OpenSpec requirements and record the official ADB server-launch rationale.
+- [x] 1. Add an explicit ProcessTreePolicy to AdbCommand, defaulting to TerminateTree.
+- [x] 2. Add persistentChildrenMayOutlive result metadata and document its meaning.
+- [x] 3. Update the Windows backend so TerminateTree assigns the Job Object before resume and PreservePersistentChildren skips Job Object assignment but still owns/terminates the direct client process.
+- [x] 4. Keep non-Windows behavior honest: no claim of process-tree containment.
+- [x] 5. Add a Windows regression test proving the preserve policy leaves a descendant alive and the test explicitly cleans it up.
+- [x] 6. Keep existing default-policy descendant timeout/cancellation tests passing.
+- [x] 7. Update ADB process OpenSpec requirements and record the official ADB server-launch rationale.
 - [ ] 8. Run Windows CI and record source SHA, job, test output and artifact.
 - [ ] 9. Add a later real-platform-tools integration gate for ADB server persistence and pipe EOF.
+
+## Implementation checkpoint (2026-12-13)
+
+- Added ProcessTreePolicy to AdbCommand. TerminateTree remains the default; PreservePersistentChildren is an explicit opt-in.
+- Added AdbResult.persistentChildrenMayOutlive. processTreeContained remains true only after successful pre-resume Job Object assignment.
+- WindowsProcessRunner creates/assigns a kill-on-close Job Object only for TerminateTree. PreservePersistentChildren still launches suspended with the restricted handle allowlist, but skips Job Object assignment and terminates only the direct invocation on timeout/cancellation.
+- Added a Windows-only fixture test that times out a parent, proves its descendant remains alive under PreservePersistentChildren, then explicitly terminates the fixture. Existing default-policy descendant-kill tests remain in place.
+- Updated the ADB process OpenSpec requirement. The exception is reserved for the trusted, pinned adb.exe adapter; it must not be exposed to arbitrary UI-supplied executable paths.
+- Rationale source: Android platform-tools Windows server startup uses a detached child process. The current implementation also manages inherited standard handles while launching that server: https://android.googlesource.com/platform/packages/modules/adb/+/e2d3677cc2239a8530d33e3c5e24e65fff096801/adb.cpp and https://android.googlesource.com/platform/packages/modules/adb/+/ac561557/adb.cpp.
+- Code/test implementation is pushed through commit `bf3733acc782fc726267b3d599278f004d369600`. Windows CI is pending. Task 8 remains open; task 9 remains a later integration gate against the pinned real ADB binary because its stdout/stderr handle behavior must be verified.
