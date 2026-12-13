@@ -32,6 +32,10 @@ The current `openspec/AGENTS.md` and `openspec/project.md` contain a hard rule t
 
 These rules are not yet reconciled. This is an implementation blocker, not permission to patch upstream code. Before any source is vendored, forked or modified, a separate OpenSpec change must explicitly amend the project-level rule and define the allowed integration mode, licensing review, provenance, patch ownership and rollback. Until then, use official scrcpy as the only runnable backend and do not alter upstream source.
 
+## Existing product-contract conflict
+
+The authoritative `openspec/specs/phone-audio-bridge/spec.md` explicitly lists multi-device mixing as unsupported. The initial native quality draft previously described simultaneous sessions and configurable mixing as though that behavior were already approved. The quality specification has now been corrected: the first native release preserves the approved single-active-session contract unless a separate OpenSpec decision expands it; the internal session model should still be isolated enough to support a future extension. No multi-device mixing is approved by this audit.
+
 ## Product decisions still unresolved
 
 1. Initial release concurrency: one active forwarding session with fast switching, or multiple simultaneous device sessions.
