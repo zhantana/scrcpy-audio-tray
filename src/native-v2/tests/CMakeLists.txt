@@ -15,8 +15,8 @@ add_executable(native-v2-tests
     ../core/process/AdbRunner.h
     ../core/process/AdbCommand.h
     ../core/process/AdbResult.h
-    ../core/process/WindowsJob.cpp
-    ../core/process/WindowsJob.h
+    ../core/process/WindowsProcessRunner.cpp
+    ../core/process/WindowsProcessRunner.h
 )
 
 target_include_directories(native-v2-tests
