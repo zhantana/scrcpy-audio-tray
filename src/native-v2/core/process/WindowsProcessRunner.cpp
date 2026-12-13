@@ -263,8 +263,6 @@ AdbResult WindowsProcessRunner::run(
             return result;
         }
         result.processTreeContained = true;
-    } else {
-        result.persistentChildrenMayOutlive = true;
     }
 
     stdoutWrite.reset();
@@ -283,6 +281,8 @@ AdbResult WindowsProcessRunner::run(
     }
     thread.reset();
     result.started = true;
+    result.persistentChildrenMayOutlive =
+        command.processTreePolicy == ProcessTreePolicy::PreservePersistentChildren;
 
     Capture stdoutCapture, stderrCapture;
     std::mutex stdoutMutex, stderrMutex;
