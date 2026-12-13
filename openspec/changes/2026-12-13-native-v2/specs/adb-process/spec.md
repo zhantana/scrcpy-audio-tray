@@ -60,3 +60,29 @@ The application MUST use a known, versioned ADB binary from the selected depende
 - WHEN the detected ADB binary does not match the pinned compatible dependency
 - THEN diagnostics MUST show the actual and expected versions
 - AND the application MUST either use the bundled compatible binary or fail with an actionable message.
+
+
+## Requirement: preserve the shared Windows ADB server
+
+The Windows ADB client MAY launch a detached, long-lived ADB server as a child process. The process runner MUST NOT terminate this shared server when an individual ADB client invocation exits. The exception MUST be explicit and restricted to the trusted, version-pinned adb executable; ordinary helper and media processes MUST retain process-tree containment.
+
+### Scenario: First ADB command starts the server
+
+- GIVEN the ADB server is not running
+- WHEN a trusted ADB client command starts the server as a detached child
+- THEN the invocation MUST use the explicit persistent-child policy
+- AND the ADB server MUST remain available after the client invocation exits
+- AND the result MUST indicate that persistent children may outlive the invocation.
+
+### Scenario: Ordinary owned process times out
+
+- GIVEN an ordinary helper or media process uses the default process-tree policy
+- WHEN the command times out or is cancelled
+- THEN the root process and all contained descendants MUST be terminated.
+
+### Scenario: ADB client output pipes
+
+- GIVEN the ADB server is launched from a client whose stdout/stderr are captured
+- WHEN the client exits
+- THEN the server MUST NOT retain the client invocation's output pipe handles
+- AND the runner MUST observe EOF and finish draining both streams.
