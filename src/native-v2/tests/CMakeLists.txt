@@ -7,6 +7,13 @@ target_link_libraries(native-v2-process-helper
         Qt6::Core
 )
 
+add_custom_command(TARGET native-v2-process-helper POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        $<TARGET_FILE:native-v2-process-helper>
+        $<TARGET_FILE_DIR:native-v2-process-helper>/adb.exe
+    VERBATIM
+)
+
 add_executable(native-v2-tests
     AdbRunnerTest.cpp
     ../core/device/DeviceIdentity.cpp
