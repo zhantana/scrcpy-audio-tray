@@ -12,6 +12,8 @@ ApplicationWindow {
     title: "手机音频托盘"
 
     color: "#0D1117"
+    property string selectedSection: "overview"
+    property string selectedDeviceSerial: ""
 
     header: Rectangle {
         height: 68
@@ -90,38 +92,93 @@ ApplicationWindow {
                     Layout.bottomMargin: 8
                 }
 
-                Rectangle {
+                Button {
                     Layout.fillWidth: true
-                    height: 42
-                    radius: 9
-                    color: "#17313A"
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        spacing: 10
-                        Text { text: "◈"; color: "#7DD3E0"; font.pixelSize: 17 }
-                        Text { text: "总览"; color: "#E5F7FA"; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    Layout.preferredHeight: 42
+                    text: "◈  总览"
+                    checkable: true
+                    checked: window.selectedSection === "overview"
+                    onClicked: {
+                        window.selectedSection = "overview"
+                        overviewFlick.contentY = 0
+                    }
+                    background: Rectangle {
+                        radius: 9
+                        color: parent.checked ? "#17313A" : "transparent"
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        font.pixelSize: 13
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 12
                     }
                 }
-
-                Text {
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 42
                     text: "设备"
-                    color: "#A8B5C5"
-                    font.pixelSize: 13
-                    leftPadding: 12
+                    checkable: true
+                    checked: window.selectedSection === "devices"
+                    onClicked: {
+                        window.selectedSection = "devices"
+                        overviewFlick.contentY = devicePanel.y
+                    }
+                    background: Rectangle {
+                        radius: 9
+                        color: parent.checked ? "#17313A" : "transparent"
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        font.pixelSize: 13
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 12
+                    }
                 }
-                Text {
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 42
                     text: "音频"
-                    color: "#A8B5C5"
-                    font.pixelSize: 13
-                    leftPadding: 12
+                    checkable: true
+                    checked: window.selectedSection === "audio"
+                    onClicked: {
+                        window.selectedSection = "audio"
+                        overviewFlick.contentY = sessionPanel.y
+                    }
+                    background: Rectangle {
+                        radius: 9
+                        color: parent.checked ? "#17313A" : "transparent"
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        font.pixelSize: 13
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 12
+                    }
                 }
-                Text {
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 42
                     text: "设置"
-                    color: "#A8B5C5"
-                    font.pixelSize: 13
-                    leftPadding: 12
+                    checkable: true
+                    checked: window.selectedSection === "settings"
+                    onClicked: {
+                        window.selectedSection = "settings"
+                        overviewFlick.contentY = settingsNotice.y
+                    }
+                    background: Rectangle {
+                        radius: 9
+                        color: parent.checked ? "#17313A" : "transparent"
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: parent.checked ? "#E5F7FA" : "#A8B5C5"
+                        font.pixelSize: 13
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 12
+                    }
                 }
 
                 Item { Layout.fillHeight: true }
@@ -146,10 +203,21 @@ ApplicationWindow {
             }
         }
 
-        ColumnLayout {
+        Flickable {
+            id: overviewFlick
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 18
+            clip: true
+            contentWidth: width
+            contentHeight: overviewColumn.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.VerticalFlick
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+            ColumnLayout {
+                id: overviewColumn
+                width: overviewFlick.width
+                spacing: 18
 
             ColumnLayout {
                 spacing: 5
@@ -173,8 +241,9 @@ ApplicationWindow {
                 rowSpacing: 16
 
                 Rectangle {
+                    id: devicePanel
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 430
+                    Layout.preferredHeight: 560
                     radius: 13
                     color: "#111821"
                     border.color: "#263241"
@@ -215,27 +284,38 @@ ApplicationWindow {
                             font.weight: Font.Bold
                         }
                         ListView {
+                            id: deviceList
                             Layout.fillWidth: true
                             Layout.preferredHeight: 90
                             clip: true
-                            spacing: 4
+                            spacing: 2
                             model: appController.discoveredDevices
-                            delegate: RowLayout {
+                            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                            delegate: ItemDelegate {
                                 width: ListView.view.width
-                                spacing: 8
-                                Text {
-                                    text: modelData.model
-                                    color: "#DCE6F1"
-                                    font.pixelSize: 12
-                                    Layout.preferredWidth: 130
-                                    elide: Text.ElideRight
+                                height: 36
+                                highlighted: window.selectedDeviceSerial === modelData.serial
+                                onClicked: window.selectedDeviceSerial = modelData.serial
+                                background: Rectangle {
+                                    radius: 6
+                                    color: parent.highlighted ? "#17313A" : "transparent"
                                 }
-                                Text {
-                                    text: modelData.state + " · " + modelData.transport
-                                    color: "#8B9AAF"
-                                    font.pixelSize: 11
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
+                                contentItem: RowLayout {
+                                    spacing: 8
+                                    Text {
+                                        text: modelData.model
+                                        color: "#DCE6F1"
+                                        font.pixelSize: 12
+                                        Layout.preferredWidth: 130
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        text: modelData.state + " · " + modelData.transport
+                                        color: "#8B9AAF"
+                                        font.pixelSize: 11
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
                                 }
                             }
                         }
@@ -262,10 +342,11 @@ ApplicationWindow {
                         }
                         ListView {
                             Layout.fillWidth: true
-                            Layout.fillHeight: true
+                            Layout.preferredHeight: 92
                             clip: true
                             spacing: 4
                             model: appController.discoveredServices
+                            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
                             delegate: RowLayout {
                                 width: ListView.view.width
                                 spacing: 8
@@ -353,6 +434,7 @@ ApplicationWindow {
                 }
 
                 Rectangle {
+                    id: sessionPanel
                     Layout.fillWidth: true
                     Layout.preferredHeight: 150
                     radius: 13
@@ -394,7 +476,32 @@ ApplicationWindow {
                 }
             }
 
-            Item { Layout.fillHeight: true }
+            Rectangle {
+                id: settingsNotice
+                Layout.fillWidth: true
+                Layout.preferredHeight: 74
+                radius: 13
+                color: "#111821"
+                border.color: "#263241"
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    Text {
+                        text: "设置"
+                        color: "#F0F4F8"
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        text: "设置页面尚未实现；当前版本可进行设备发现、无线配对和显式连接。"
+                        color: "#8493A5"
+                        font.pixelSize: 11
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+            Item { Layout.preferredHeight: 8 }
+            }
         }
     }
 }
