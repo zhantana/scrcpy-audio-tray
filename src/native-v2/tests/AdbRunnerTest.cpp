@@ -16,11 +16,9 @@
 #include <QTemporaryDir>
 #include <QElapsedTimer>
 #include <QThread>
-#include <QMetaMethod>
 #include <QtTest>
 
 #include <atomic>
-#include <cstdio>
 #include <thread>
 #if defined(Q_OS_WIN)
 #  include <windows.h>
@@ -68,16 +66,6 @@ private:
     }
 
 private slots:
-
-    void init() {
-        std::fprintf(stderr, "[test-case] begin %s\\n", QTest::currentTestFunction());
-        std::fflush(stderr);
-    }
-
-    void cleanup() {
-        std::fprintf(stderr, "[test-case] end %s\\n", QTest::currentTestFunction());
-        std::fflush(stderr);
-    }
 
     void appControllerExposesAdvertisedMdnsServicesSeparately() {
         AppController controller;
@@ -714,27 +702,10 @@ private slots:
             &controller, "applyDiscoverySnapshot", Qt::DirectConnection,
             Q_ARG(AdbDiscoverySnapshot, snapshot)));
 
-        const bool rejectedUnadvertised =
-            !controller.connectWirelessService(QStringLiteral("192.0.2.51:37099"));
-        std::fprintf(stderr, "[connect-test] rejected unadvertised=%d state=%s message=%s active=%d\\n",
-            rejectedUnadvertised, qPrintable(controller.wirelessOperationState()),
-            qPrintable(controller.wirelessOperationMessage()), controller.wirelessOperationActive());
-        std::fflush(stderr);
-        QVERIFY(rejectedUnadvertised);
-
-        const bool acceptedAdvertised = controller.connectWirelessService(service.endpoint);
-        std::fprintf(stderr, "[connect-test] accepted advertised=%d state=%s message=%s active=%d\\n",
-            acceptedAdvertised, qPrintable(controller.wirelessOperationState()),
-            qPrintable(controller.wirelessOperationMessage()), controller.wirelessOperationActive());
-        std::fflush(stderr);
-        QVERIFY(acceptedAdvertised);
-
+        QVERIFY(!controller.connectWirelessService(QStringLiteral("192.0.2.51:37099")));
+        QVERIFY(controller.connectWirelessService(service.endpoint));
         QTRY_COMPARE_WITH_TIMEOUT(controller.wirelessOperationState(),
                                   QStringLiteral("Connected"), 10000);
-        std::fprintf(stderr, "[connect-test] completed state=%s message=%s active=%d\\n",
-            qPrintable(controller.wirelessOperationState()),
-            qPrintable(controller.wirelessOperationMessage()), controller.wirelessOperationActive());
-        std::fflush(stderr);
         QVERIFY(controller.wirelessOperationMessage().contains(
             QStringLiteral("connection succeeded")));
     }
@@ -809,33 +780,5 @@ private slots:
 #endif
 };
 
-int main(int argc, char *argv[]) {
-    std::fputs("[test-main] entered\\n", stderr);
-    std::fflush(stderr);
-    QCoreApplication application(argc, argv);
-    std::fputs("[test-main] QCoreApplication constructed\\n", stderr);
-    std::fflush(stderr);
-    int failures = 0;
-    const QMetaObject *metaObject = &AdbRunnerTest::staticMetaObject;
-    for (int index = metaObject->methodOffset(); index < metaObject->methodCount(); ++index) {
-        const QMetaMethod method = metaObject->method(index);
-        if (method.methodType() != QMetaMethod::Slot)
-            continue;
-        const QByteArray functionName = method.name();
-        if (functionName == "init" || functionName == "cleanup")
-            continue;
-        AdbRunnerTest testObject;
-        char verbosity[] = "-v2";
-        char *testArguments[] = { argv[0], verbosity, const_cast<char *>(functionName.constData()) };
-        std::fprintf(stderr, "[test-isolated] running %s\\n", functionName.constData());
-        std::fflush(stderr);
-        const int result = QTest::qExec(&testObject, 3, testArguments);
-        std::fprintf(stderr, "[test-isolated] %s returned %d\\n", functionName.constData(), result);
-        std::fflush(stderr);
-        failures += result;
-    }
-    std::fprintf(stderr, "[test-main] isolated test failure count %d\\n", failures);
-    std::fflush(stderr);
-    return failures == 0 ? 0 : 1;
-}
+QTEST_GUILESS_MAIN(AdbRunnerTest)
 #include "AdbRunnerTest.moc"
