@@ -8,7 +8,7 @@
 - [x] 6. Update QML with refresh, discovering, error, empty and device-list states; preserve truthful session status.
 - [ ] 7. Add fake-ADB and coordinator tests for cancellation, stale results, command failures, mDNS partial failure and shutdown. (Initial snapshot/cancel tests added; broader failure/race coverage pending.)
 - [x] 8. Verify legacy v1 and C# v2 trees remain untouched (GitHub compare from `140318cd2cb9ecf6ebac93c80b26a17332f4ea4a` to implementation head `812fe8f49b5312d1e3ec2d84a9f3e35e7b0e5ba3` shows only this OpenSpec change and `src/native-v2/**`; no `legacy/**` or `src/PhoneAudioTray/**` paths changed).
-- [ ] 9. Run Windows CI; record source SHA, build, verbose CTest, QML smoke and artifact.
+- [x] 9. Run Windows CI; record source SHA, build, verbose CTest, QML smoke and artifact.
 - [ ] 10. Add manual Windows real-platform-tools/physical-device checklist; leave it open until executed on a real host.
 
 ## Implementation checkpoint (2026-12-13)
@@ -21,3 +21,14 @@
 - Added initial fake-ADB tests for a successful typed snapshot and cancellation before queued work starts.
 - Source implementation has been pushed to `v2-native-architecture`. Windows CI and broader race/failure tests are pending.
 - No real Platform Tools, ADB daemon persistence, physical phone, USB driver or Wi-Fi discovery test is claimed.
+
+## Windows CI validation (2026-12-13)
+
+- Workflow run [49087015287](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087015287), job `150994722056`, completed successfully.
+- Checkout log confirms exact source SHA `812fe8f49b5312d1e3ec2d84a9f3e35e7b0e5ba3` on `v2-native-architecture`.
+- Windows Server 2025 / MINGW64 Release configure and build passed. Ninja completed all 63 build steps, including the worker/coordinator, AppController, QML resources and test executable.
+- CTest passed `1/1` in 2.36 seconds; Qt offscreen QML `--smoke-test` completed successfully.
+- Evidence artifact [native-v2-mingw64-evidence](https://github.com/zhantana/scrcpy-audio-tray/actions/runs/49087015287/artifacts/16664797787), artifact ID `16664797787`.
+- Earlier implementation CI runs 49086814290 and 49086911538/49086915547 also passed; run 49087015287 is the latest source including the complete-snapshot header warning correction.
+- The test suite currently verifies a successful fake-ADB snapshot and cancellation before queued work begins. Full in-flight supersession, shutdown race, device-list failure and mDNS partial-failure fixtures remain open under task 7.
+- Real Windows Platform Tools, shared ADB server persistence, USB/Wi-Fi discovery and physical-device behavior remain unverified.
