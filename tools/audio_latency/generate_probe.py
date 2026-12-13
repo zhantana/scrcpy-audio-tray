@@ -106,6 +106,7 @@ def main() -> int:
     digest = hashlib.sha256(args.output.read_bytes()).hexdigest()
     manifest["wav_file"] = args.output.name
     manifest["wav_sha256"] = digest
+    args.manifest.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
