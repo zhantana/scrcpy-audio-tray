@@ -44,8 +44,9 @@ public:
 
     Q_INVOKABLE void refreshDevices();
     Q_INVOKABLE void cancelDiscovery();
-    Q_INVOKABLE bool pairWirelessDevice(const QString &endpoint, const QString &pairingCode);
+    Q_INVOKABLE bool pairWirelessDevice(const QString &endpoint, QString pairingCode);
     Q_INVOKABLE bool connectWirelessService(const QString &endpoint);
+    Q_INVOKABLE void cancelWirelessOperation();
 
 signals:
     void discoveryChanged();
