@@ -3,6 +3,7 @@
 #endif
 
 #include "AdbBinaryResolver.h"
+#include "AppController.h"
 #include "AdbClient.h"
 #include "AdbDiscoveryCoordinator.h"
 #include "AdbDeviceParser.h"
@@ -64,6 +65,57 @@ private:
     }
 
 private slots:
+
+    void appControllerExposesAdvertisedMdnsServicesSeparately() {
+        AppController controller;
+        AdbDiscoverySnapshot snapshot;
+        snapshot.state = AdbDiscoveryState::Ready;
+        snapshot.deviceListSucceeded = true;
+        snapshot.mdnsQuerySucceeded = true;
+
+        AdbMdnsServiceRecord service;
+        service.serviceInstance = QStringLiteral("Pixel_8._adb-tls-connect._tcp.");
+        service.serviceType = QStringLiteral("_adb-tls-connect._tcp.");
+        service.endpoint = QStringLiteral("192.0.2.50:37099");
+        snapshot.mdnsServices.push_back(service);
+
+        QVERIFY(QMetaObject::invokeMethod(
+            &controller, "applyDiscoverySnapshot", Qt::DirectConnection,
+            Q_ARG(AdbDiscoverySnapshot, snapshot)));
+
+        QCOMPARE(controller.discoveredServices().size(), 1);
+        const QVariantMap item = controller.discoveredServices().first().toMap();
+        QCOMPARE(item.value(QStringLiteral("serviceInstance")).toString(),
+                 service.serviceInstance);
+        QCOMPARE(item.value(QStringLiteral("serviceType")).toString(),
+                 service.serviceType);
+        QCOMPARE(item.value(QStringLiteral("endpoint")).toString(),
+                 service.endpoint);
+        QCOMPARE(controller.mdnsStatus(), QStringLiteral("1 advertised service(s)"));
+        QCOMPARE(controller.sessionStatus(), QStringLiteral("No active session"));
+    }
+
+    void appControllerDistinguishesMdnsFailureFromEmptySuccess() {
+        AppController controller;
+        AdbDiscoverySnapshot snapshot;
+        snapshot.state = AdbDiscoveryState::Ready;
+        snapshot.deviceListSucceeded = true;
+        snapshot.mdnsQuerySucceeded = false;
+
+        QVERIFY(QMetaObject::invokeMethod(
+            &controller, "applyDiscoverySnapshot", Qt::DirectConnection,
+            Q_ARG(AdbDiscoverySnapshot, snapshot)));
+        QVERIFY(controller.discoveredServices().isEmpty());
+        QCOMPARE(controller.mdnsStatus(),
+                 QStringLiteral("Wireless service query unavailable"));
+
+        snapshot.mdnsQuerySucceeded = true;
+        QVERIFY(QMetaObject::invokeMethod(
+            &controller, "applyDiscoverySnapshot", Qt::DirectConnection,
+            Q_ARG(AdbDiscoverySnapshot, snapshot)));
+        QCOMPARE(controller.mdnsStatus(),
+                 QStringLiteral("No advertised wireless debugging services found"));
+    }
 
     void asynchronousDiscoveryPublishesTypedDeviceSnapshot() {
         AdbDiscoveryCoordinator coordinator(adbFixturePath());
