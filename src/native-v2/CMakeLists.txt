@@ -31,6 +31,9 @@ qt_add_executable(phone-audio-tray-native
     core/device/AdbDiscoverySnapshot.h
     core/device/AdbDiscoveryCoordinator.cpp
     core/device/AdbDiscoveryCoordinator.h
+    core/device/AdbWirelessOperationCoordinator.cpp
+    core/device/AdbWirelessOperationCoordinator.h
+    core/device/AdbWirelessOperationResult.h
     core/device/AdbClient.cpp
     core/device/AdbClient.h
     core/process/AdbRunner.cpp
