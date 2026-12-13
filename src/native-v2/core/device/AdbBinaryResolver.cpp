@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QStandardPaths>
+#include <QSet>
+#include <utility>
 
 namespace {
 QString adbExecutableName() {
@@ -56,9 +58,11 @@ QList<AdbBinaryCandidate> AdbBinaryResolver::buildCandidates(
     add(sdkCandidate(environment.value(QStringLiteral("ANDROID_HOME"))),
         QStringLiteral("ANDROID_HOME"));
 #if defined(Q_OS_WIN)
-    add(sdkCandidate(QDir(environment.value(QStringLiteral("LOCALAPPDATA")))
-                         .filePath(QStringLiteral("Android/Sdk"))),
-        QStringLiteral("LOCALAPPDATA"));
+    const QString localAppData = environment.value(QStringLiteral("LOCALAPPDATA"));
+    if (!localAppData.isEmpty()) {
+        add(sdkCandidate(QDir(localAppData).filePath(QStringLiteral("Android/Sdk"))),
+            QStringLiteral("LOCALAPPDATA"));
+    }
 #endif
     add(pathCandidate, QStringLiteral("PATH"));
     return candidates;
