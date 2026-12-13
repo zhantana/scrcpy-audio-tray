@@ -6,7 +6,7 @@
 - [x] 4. Implement worker QObject and coordinator with owned QThread, cancellation, generation IDs and deterministic shutdown.
 - [x] 5. Wire AppController properties/invokable to the coordinator without running subprocess work on the GUI thread.
 - [x] 6. Update QML with refresh, discovering, error, empty and device-list states; preserve truthful session status.
-- [ ] 7. Add fake-ADB and coordinator tests for cancellation, stale results, command failures, mDNS partial failure and shutdown. (Initial snapshot/cancel tests added; broader failure/race coverage pending.)
+- [ ] 7. Add fake-ADB and coordinator tests for cancellation, stale results, command failures, mDNS partial failure and shutdown. (Expanded regression cases are now implemented; await CI.)
 - [x] 8. Verify legacy v1 and C# v2 trees remain untouched (GitHub compare from `140318cd2cb9ecf6ebac93c80b26a17332f4ea4a` to implementation head `812fe8f49b5312d1e3ec2d84a9f3e35e7b0e5ba3` shows only this OpenSpec change and `src/native-v2/**`; no `legacy/**` or `src/PhoneAudioTray/**` paths changed).
 - [x] 9. Run Windows CI; record source SHA, build, verbose CTest, QML smoke and artifact.
 - [ ] 10. Add manual Windows real-platform-tools/physical-device checklist; leave it open until executed on a real host.
@@ -32,3 +32,9 @@
 - Earlier implementation CI runs 49086814290 and 49086911538/49086915547 also passed; run 49087015287 is the latest source including the complete-snapshot header warning correction.
 - The test suite currently verifies a successful fake-ADB snapshot and cancellation before queued work begins. Full in-flight supersession, shutdown race, device-list failure and mDNS partial-failure fixtures remain open under task 7.
 - Real Windows Platform Tools, shared ADB server persistence, USB/Wi-Fi discovery and physical-device behavior remain unverified.
+
+### Expanded coordinator regression coverage (2026-12-13)
+
+- Fake ADB fixtures now support marker-controlled device-list failure, mDNS failure and delayed device-list execution.
+- Added tests proving mDNS failure preserves a successful device list, device-list failure is not mistaken for an empty success, a newer refresh supersedes an active generation, and coordinator destruction cancels active ADB work.
+- These tests supplement the successful typed-snapshot and queued-cancellation cases. Windows CI is pending for this expanded set.
