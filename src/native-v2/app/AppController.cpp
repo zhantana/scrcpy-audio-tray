@@ -7,7 +7,7 @@
 
 AppController::AppController(QObject *parent)
     : QObject(parent),
-      m_discovery(new AdbDiscoveryCoordinator(this)) {
+      m_discovery(new AdbDiscoveryCoordinator({}, this)) {
     connect(m_discovery, &AdbDiscoveryCoordinator::discoveringChanged,
             this, [this](bool discovering) {
         m_discovering = discovering;
