@@ -2,7 +2,7 @@
 
 - [x] 1. Record the selected official upstream repository, release tag and immutable commit SHA (Genymobile/scrcpy v5.1; resolved commit `3d624f8bab1295f3e8afc104296024128f62189a`; annotated tag signature verified by GitHub).
 - [x] 2. Inspect the upstream source tree, host/server module boundaries, build requirements and upstream license file (source/build map recorded in `audit/scrcpy-v5.1-audio-pipeline.md`; third-party dependency redistribution review remains task 9).
-- [ ] 3. Select submodule/subtree or dedicated fork layout and document the rationale.
+- [x] 3. Select a pinned official Git submodule at `third_party/scrcpy` with a manifest-backed local patch series; rationale and patch policy are recorded in `design.md`.
 - [ ] 4. Define the initial patch set as individual OpenSpec changes with measurable acceptance criteria.
 - [ ] 5. Build the untouched upstream baseline and capture its version/hash.
 - [ ] 6. Build the controlled fork reproducibly on a clean Windows environment.
