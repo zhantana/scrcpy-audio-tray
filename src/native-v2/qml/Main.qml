@@ -122,7 +122,7 @@ ApplicationWindow {
                     checked: window.selectedSection === "devices"
                     onClicked: {
                         window.selectedSection = "devices"
-                        overviewFlick.contentY = devicePanel.y
+                        overviewFlick.contentY = devicePanel.mapToItem(overviewColumn, 0, 0).y
                     }
                     background: Rectangle {
                         radius: 9
@@ -144,7 +144,7 @@ ApplicationWindow {
                     checked: window.selectedSection === "audio"
                     onClicked: {
                         window.selectedSection = "audio"
-                        overviewFlick.contentY = sessionPanel.y
+                        overviewFlick.contentY = sessionPanel.mapToItem(overviewColumn, 0, 0).y
                     }
                     background: Rectangle {
                         radius: 9
