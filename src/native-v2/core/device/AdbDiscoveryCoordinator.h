@@ -14,7 +14,7 @@ class AdbDiscoveryCoordinator final : public QObject {
     Q_OBJECT
 
 public:
-    explicit AdbDiscoveryCoordinator(QObject *parent = nullptr);
+    explicit AdbDiscoveryCoordinator(const QString &configuredPath = {}, QObject *parent = nullptr);
     ~AdbDiscoveryCoordinator() override;
 
     [[nodiscard]] bool isDiscovering() const;
@@ -45,4 +45,5 @@ private:
     Request m_pending;
     quint64 m_generation = 0;
     bool m_active = false;
+    QString m_configuredPath;
 };
