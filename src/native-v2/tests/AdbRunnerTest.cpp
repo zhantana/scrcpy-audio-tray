@@ -261,6 +261,45 @@ private slots:
         CloseHandle(child);
     }
 
+    void preservePersistentChildrenSurviveCancellation() {
+        AdbCommand command;
+        command.executablePath = helperPath();
+        command.arguments = {QStringLiteral("--spawn-child")};
+        command.timeoutMs = 10000;
+        command.processTreePolicy = ProcessTreePolicy::PreservePersistentChildren;
+
+        std::atomic_bool cancellation{false};
+        AdbResult result;
+        std::thread worker([&] {
+            result = AdbRunner{}.run(command, &cancellation);
+        });
+        QThread::msleep(500);
+        cancellation.store(true, std::memory_order_relaxed);
+        worker.join();
+
+        QVERIFY(result.started);
+        QVERIFY(!result.processTreeContained);
+        QVERIFY(result.persistentChildrenMayOutlive);
+        QVERIFY(result.cancelled);
+
+        bool pidOk = false;
+        const qint64 childPid = QString::fromUtf8(result.standardOutput).trimmed()
+                                    .toLongLong(&pidOk);
+        QVERIFY(pidOk);
+        QVERIFY(childPid > 0);
+
+        HANDLE child = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE,
+                                   static_cast<DWORD>(childPid));
+        QVERIFY2(child != nullptr, "persistent test descendant should still exist");
+        const DWORD initialWait = WaitForSingleObject(child, 0);
+        const BOOL terminated = TerminateProcess(child, 1);
+        const DWORD finalWait = WaitForSingleObject(child, 3000);
+        CloseHandle(child);
+        QCOMPARE(initialWait, static_cast<DWORD>(WAIT_TIMEOUT));
+        QVERIFY(terminated);
+        QCOMPARE(finalWait, static_cast<DWORD>(WAIT_OBJECT_0));
+    }
+
 #endif
 };
 
